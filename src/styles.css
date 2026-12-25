@@ -358,3 +358,17 @@ input[type='color']::-webkit-color-swatch-wrapper { padding: 0; } input[type='co
 .result .score { font-size: 18px; } .result section, .result .stack { width: 100%; text-align: left; }
 .wrong { list-style: none; margin: 0; padding: 4px 14px; background: var(--card); border-radius: var(--r); }
 .wrong li { padding: 10px 0; display: flex; gap: 8px; } .wrong li + li { border-top: 1px solid var(--line); } .wrong b { font: 700 18px/1 var(--mono); flex: none; min-width: 34px; line-height: 24px; }
+
+/* Parcours */
+.learn-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--r); background: var(--card); }
+.learn-card .row-main { flex: 1; gap: 4px; } .learn-card strong { font: 650 17px/1.25 var(--round); }
+.learn-bar { height: 6px; margin-top: 4px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.learn-bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+.path { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.path li { position: relative; }
+.path li + li::before { content: ''; position: absolute; left: 46px; top: -14px; width: 4px; height: 14px; background: var(--line); }
+.path li.done + li::before { background: var(--accent); }
+.path a { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: var(--r); background: var(--card); }
+.path .next a { box-shadow: inset 0 0 0 2px var(--mark); }
+.path .move-icon { width: 72px; height: 72px; flex: none; }
+.path .row-name { font-size: 17px; } .path .btn { justify-self: start; margin-top: 6px; } .path .stars { margin-top: 4px; }

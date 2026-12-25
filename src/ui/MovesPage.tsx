@@ -8,6 +8,7 @@ import { MoveIcon } from '../render/diagram.tsx';
 import { useStore } from '../store/store.ts';
 import { CubeView } from './CubeView.tsx';
 import { Page } from './kit.tsx';
+import { LearnCard } from './LearnPage.tsx';
 
 type Row = { base: string; title: string; also?: string };
 type Family = { id: string; name: string; intro: string; rows: Row[] };
@@ -78,6 +79,7 @@ export function MovesPage() {
       <select class="chip" value={n} aria-label="Taille du cube" onChange={(e) => setN(Number(e.currentTarget.value))}>
         {[2, 3, 4, 5, 6, 7].map((k) => <option key={k} value={k}>{k}×{k}</option>)}
       </select>}>
+      <LearnCard />
       <div class="moves-stage">
         <CubeView n={n} colors={colors} state={start} onReady={(c) => (cube.current = c)} label="Cube 3D montrant le mouvement choisi" />
         <div class="moves-now" aria-live="polite">

@@ -3,6 +3,7 @@ import { useStore } from '../store/store.ts';
 import { CasePage } from './CasePage.tsx';
 import { Icon } from './icons.tsx';
 import { useRoute } from './kit.tsx';
+import { LearnPage } from './LearnPage.tsx';
 import { LessonPage } from './LessonPage.tsx';
 import { Library, Search } from './Library.tsx';
 import { MovesPage } from './MovesPage.tsx';
@@ -40,7 +41,7 @@ export function App() {
         : page === 'case' ? <CasePage key={a + (b ?? '')} id={a} slot={b} />
           : page === 'search' ? <Search />
             : page === 'videos' ? <VideosPage />
-              : page === 'learn' && a ? <LessonPage key={a} id={a} />
+              : page === 'learn' ? (a ? <LessonPage key={a} id={a} /> : <LearnPage />)
               : page === 'moves' ? <MovesPage />
                 : page === 'timer' ? <TimerPage mode={a} />
                   : page === 'stats' ? <StatsPage key={a} k={a} />
