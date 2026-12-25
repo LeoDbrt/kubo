@@ -7,6 +7,9 @@ import { recognise } from '../src/cube/recognise.ts';
 import { random2, solve2 } from '../src/cube/solve2.ts';
 import { randomMoves, scrambleCase, scrambleCube } from '../src/cube/scramble.ts';
 import { SETS, setById } from '../src/data/library.ts';
+import { LESSONS } from '../src/learn/lessons.ts';
+import { finish } from '../src/learn/progress.ts';
+import { answer, makeSession } from '../src/learn/session.ts';
 import { ao, format, median, mo3, parseTime, type Solve } from '../src/store/stats.ts';
 import { exportBackup, get, importBackup, setSettings, update } from '../src/store/store.ts';
 
@@ -126,5 +129,48 @@ describe('sauvegarde', () => {
       expect(importBackup(bad).ok).toBe(false);
       expect(get()).toBe(before);
     }
+  });
+});
+
+describe('progrès des leçons', () => {
+  const play = (missFirst: number) => {
+    let s = makeSession(LESSONS[0]);
+    for (let i = 0; i < missFirst; i++) s = answer(s, s.queue[0], false);
+    while (s.queue.length) s = answer(s, s.queue[0], true);
+    return s;
+  };
+  const empty = { stars: {}, moves: {} };
+  it('garde les meilleures étoiles et additionne les réponses', () => {
+    const first = finish(empty, 'cotes', play(0)), second = finish(first, 'cotes', play(4));
+    expect(first.stars).toEqual({ cotes: 3 });
+    expect(second.stars).toEqual({ cotes: 3 });
+    expect(finish(finish(empty, 'cotes', play(4)), 'cotes', play(1)).stars).toEqual({ cotes: 2 });
+    const sum = Object.values(second.moves).reduce(([a, b], [g, k]) => [a + g, b + k], [0, 0]);
+    expect(sum).toEqual([20, 4]);
+  });
+  it('révision : les réponses comptent, pas les étoiles', () => {
+    const l = finish({ stars: { cotes: 1 }, moves: {} }, null, play(0));
+    expect(l.stars).toEqual({ cotes: 1 });
+    expect(Object.keys(l.moves).length).toBeGreaterThan(0);
+  });
+  it('leçon quittée au milieu : rien ne change', () => {
+    const before = { stars: { cotes: 2 as const }, moves: { R: [1, 0] as [number, number] } }, s = makeSession(LESSONS[0]);
+    expect(finish(before, 'cotes', answer(s, s.queue[0], true))).toBe(before);
+  });
+  it('sauvegarde : relue à l’identique, ancienne acceptée, abîmée refusée', () => {
+    update(() => ({ learn: { stars: { cotes: 2 }, moves: { "R'": [3, 1] } } }));
+    const copy = exportBackup(), kept = get();
+    for (const learn of [{ stars: { cotes: 9 }, moves: {} }, { stars: {} }, null, { stars: {}, moves: { R: [1] } }, { stars: {}, moves: { R: [-1, 0] } }]) {
+      const bad = JSON.parse(copy);
+      bad.data.learn = learn;
+      expect(importBackup(JSON.stringify(bad))).toEqual({ ok: false, error: 'Cette sauvegarde est incomplète ou abîmée.' });
+      expect(get()).toBe(kept);
+    }
+    const old = JSON.parse(copy);
+    delete old.data.learn;
+    expect(importBackup(JSON.stringify(old))).toEqual({ ok: true });
+    expect(get().learn).toEqual(empty);
+    expect(importBackup(copy)).toEqual({ ok: true });
+    expect(get().learn).toEqual({ stars: { cotes: 2 }, moves: { "R'": [3, 1] } });
   });
 });

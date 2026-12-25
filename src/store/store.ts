@@ -21,6 +21,8 @@ export type Data = {
   solves: Solve[];
   videos: Video[];
   cubes: SavedCube[];
+  /** leçons sur les mouvements : meilleures étoiles, et réponses justes / fausses par mouvement */
+  learn: { stars: Record<string, 1 | 2 | 3>; moves: Record<string, [good: number, bad: number]> };
 };
 
 export const DEFAULT_PALETTE: Palette = {
@@ -32,11 +34,16 @@ export const defaults = (): Data => ({
     theme: 'auto', palette: { ...DEFAULT_PALETTE }, speed: 1, inspection: false, hideTime: false, timerCube: 3,
     practice: { groups: [], filter: 'all', slots: ['FR', 'FL', 'BR', 'BL'], hint: false },
   },
-  progress: {}, preferred: {}, custom: {}, solves: [], videos: [], cubes: [],
+  progress: {}, preferred: {}, custom: {}, solves: [], videos: [], cubes: [], learn: { stars: {}, moves: {} },
 });
 
 const PREFIX = 'cube.';
 const disk: Pick<Storage, 'getItem' | 'setItem'> | null = typeof localStorage === 'undefined' ? null : localStorage;
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const goodLearn = (v: unknown): v is Data['learn'] => isObject(v) && isObject(v.stars) && isObject(v.moves)
+  && Object.values(v.stars).every((s) => s === 1 || s === 2 || s === 3)
+  && Object.values(v.moves).every((m) => Array.isArray(m) && m.length === 2 && m.every((x) => Number.isInteger(x) && x >= 0));
 
 function load(): Data {
   const d = defaults();
@@ -47,6 +54,8 @@ function load(): Data {
       const v = JSON.parse(raw);
       if (k === 'settings') {
         d.settings = { ...d.settings, ...v, palette: { ...d.settings.palette, ...v.palette }, practice: { ...d.settings.practice, ...v.practice } };
+      } else if (k === 'learn') {
+        if (goodLearn(v)) d.learn = v;
       } else (d as Record<string, unknown>)[k] = v;
     } catch { /* donnée illisible : on repart de la valeur par défaut */ }
   }
@@ -88,8 +97,6 @@ export const newId = () => Date.now().toString(36) + Math.random().toString(36).
 
 export const exportBackup = () => JSON.stringify({ app: 'cube', version: 1, date: new Date().toISOString(), data });
 
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-
 /** Remplace les données par une sauvegarde. En cas d'erreur, rien n'est modifié. */
 export function importBackup(json: string): { ok: boolean; error?: string } {
   let raw: unknown;
@@ -103,7 +110,8 @@ export function importBackup(json: string): { ok: boolean; error?: string } {
     && Object.values(d.preferred).every((v) => typeof v === 'string')
     && Object.values(d.custom).every((v) => Array.isArray(v) && v.every((a) => isObject(a) && typeof a.alg === 'string'))
     && d.solves.every((s) => isObject(s) && typeof s.k === 'string' && Number.isFinite(s.t) && [0, 2, -1].includes(s.p) && Number.isFinite(s.d))
-    && d.cubes.every((c) => isObject(c) && typeof c.state === 'string' && c.state.length === 6 * c.n * c.n);
+    && d.cubes.every((c) => isObject(c) && typeof c.state === 'string' && c.state.length === 6 * c.n * c.n)
+    && (d.learn === undefined || goodLearn(d.learn));
   if (!good) return { ok: false, error: 'Cette sauvegarde est incomplète ou abîmée.' };
   const s = d.settings!;
   save({
