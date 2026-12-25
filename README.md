@@ -1,4 +1,4 @@
-# Cube
+# Kubo
 
 App web pour apprendre les algorithmes de Rubik's Cube, du 2×2 au 7×7, pensée pour l'iPhone.
 

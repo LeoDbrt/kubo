@@ -1,5 +1,5 @@
 {
-  "name": "app-cube",
+  "name": "kubo",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -21,6 +21,12 @@
     "@types/three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "npm": "file:scripts/vide"
+  },
+  "overrides": {
+    "cubejs": {
+      "npm": "$npm"
+    }
   }
 }

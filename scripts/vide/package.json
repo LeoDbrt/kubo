@@ -1,0 +1,1 @@
+{ "name": "npm", "version": "0.0.0", "description": "Paquet vide : cubejs déclare npm comme dépendance sans jamais s’en servir.", "private": true }
