@@ -11,6 +11,7 @@ const P: Record<string, string> = {
   camera: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z', filter: 'M4 6h16M7 12h10M10 18h4', mini: 'M4 5h16v14H4zM12 12.5h5.5v4H12z',
 };
 const SOLID: Record<string, string> = {
+  star: 'M12 3l2.7 5.7 6.2.8-4.5 4.3 1.1 6.2L12 17l-5.5 3 1.1-6.2L3.1 9.5l6.2-.8z',
   play: 'M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z',
   pause: 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z',
   prev: 'M6 5h2.4v14H6zM19 5.4v13.2a.7.7 0 0 1-1.1.6L9 12.6a.7.7 0 0 1 0-1.2l8.9-6.6a.7.7 0 0 1 1.1.6z',

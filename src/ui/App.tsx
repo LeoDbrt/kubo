@@ -3,6 +3,7 @@ import { useStore } from '../store/store.ts';
 import { CasePage } from './CasePage.tsx';
 import { Icon } from './icons.tsx';
 import { useRoute } from './kit.tsx';
+import { LessonPage } from './LessonPage.tsx';
 import { Library, Search } from './Library.tsx';
 import { MovesPage } from './MovesPage.tsx';
 import { ScanPage } from './ScanPage.tsx';
@@ -18,7 +19,7 @@ const scroll = new Map<string, number>();
 export function App() {
   const [page = '', a = '', b] = useRoute();
   const theme = useStore((d) => d.settings.theme);
-  const tab = page === 'stats' ? 'timer' : TABS.some(([t]) => t === page) ? page : '';
+  const tab = page === 'stats' ? 'timer' : page === 'learn' ? 'moves' : TABS.some(([t]) => t === page) ? page : '';
   const key = [page, a].join('/');
 
   useEffect(() => {
@@ -39,6 +40,7 @@ export function App() {
         : page === 'case' ? <CasePage key={a + (b ?? '')} id={a} slot={b} />
           : page === 'search' ? <Search />
             : page === 'videos' ? <VideosPage />
+              : page === 'learn' && a ? <LessonPage key={a} id={a} />
               : page === 'moves' ? <MovesPage />
                 : page === 'timer' ? <TimerPage mode={a} />
                   : page === 'stats' ? <StatsPage key={a} k={a} />
