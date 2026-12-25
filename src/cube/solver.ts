@@ -1,33 +1,48 @@
 import type { SolverRequest } from './solver.worker.ts';
 
+type Request = { kind: 'solve'; state: number[] } | { kind: 'random' };
 type Pending = { ok: (alg: string) => void; ko: (e: Error) => void };
 let worker: Worker | null = null;
 let next = 1;
 const pending = new Map<number, Pending>();
 
-function ask(req: { kind: 'solve'; state: number[] } | { kind: 'random' }): Promise<string> {
+/** Démarre le solveur à l'avance : sa préparation prend quelques secondes. */
+export function prepareSolver() {
+  if (typeof Worker !== 'undefined') start();
+}
+
+function start(): Worker {
+  if (worker) return worker;
+  const w = worker = new Worker(new URL('./solver.worker.ts', import.meta.url), { type: 'module' });
+  w.onmessage = (e: MessageEvent<{ id: number; alg?: string; error?: string }>) => {
+    const p = pending.get(e.data.id);
+    pending.delete(e.data.id);
+    if (e.data.error) p?.ko(new Error(e.data.error));
+    else p?.ok(e.data.alg!);
+  };
+  w.onerror = () => {
+    w.terminate();
+    worker = null;
+    const lost = [...pending.values()];
+    pending.clear();
+    lost.forEach((p) => p.ko(new StartError('Le solveur ne démarre pas')));
+  };
+  return w;
+}
+class StartError extends Error {}
+
+/** Un démarrage raté (téléphone occupé, réseau) mérite un second essai. */
+const ask = (req: Request) => once(req).catch((e) => { if (e instanceof StartError) return once(req); throw e; });
+
+function once(req: Request): Promise<string> {
   if (typeof Worker === 'undefined') {
     // Tests et navigateurs sans worker : calcul direct.
     return import('./solve3.ts').then((m) => m.solve3(req.kind === 'random' ? m.random3() : req.state));
   }
-  if (!worker) {
-    worker = new Worker(new URL('./solver.worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = (e: MessageEvent<{ id: number; alg?: string; error?: string }>) => {
-      const p = pending.get(e.data.id);
-      pending.delete(e.data.id);
-      if (e.data.error) p?.ko(new Error(e.data.error));
-      else p?.ok(e.data.alg!);
-    };
-    worker.onerror = () => {
-      pending.forEach((p) => p.ko(new Error('Le solveur ne démarre pas')));
-      pending.clear();
-      worker = null;
-    };
-  }
   const id = next++;
   return new Promise((ok, ko) => {
     pending.set(id, { ok, ko });
-    worker!.postMessage({ id, ...req } as SolverRequest);
+    start().postMessage({ id, ...req } as SolverRequest);
   });
 }
 

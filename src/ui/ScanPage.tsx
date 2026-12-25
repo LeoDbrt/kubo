@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { applyAlg, FACE_NAMES, isSolved, solved, type State } from '../cube/cube.ts';
 import { recognise } from '../cube/recognise.ts';
 import { solve2 } from '../cube/solve2.ts';
-import { solve3x3 } from '../cube/solver.ts';
+import { prepareSolver, solve3x3 } from '../cube/solver.ts';
 import { normalize } from '../cube/goals.ts';
 import type { Cube3D } from '../render/cube3d.ts';
 import { wcaColors } from '../render/colors.ts';
 import { CaseDiagram, Net } from '../render/diagram.tsx';
 import { parseMove, tokenize } from '../cube/moves.ts';
-import { classify, type RGB } from '../scan/colors.ts';
+import type { RGB } from '../scan/colors.ts';
+import { decode, type Decoded } from '../scan/decode.ts';
 import { validate } from '../scan/validate.ts';
 import { newId, update, useStore } from '../store/store.ts';
 import { CubeView } from './CubeView.tsx';
@@ -29,7 +30,7 @@ const STEPS: { face: number; name: string; up: number; how: string }[] = [
 const COLOR_NAMES = ['blanc', 'rouge', 'vert', 'jaune', 'orange', 'bleu'];
 /** Consignes des cubes pairs, qui n'ont pas de centre pour se repérer. */
 const EVEN = ['Tiens le cube comme tu veux, et garde le même haut pour les quatre premières faces.', 'Tourne le cube pour voir la face de droite.', 'Continue dans le même sens.', 'Continue dans le même sens.', 'Reviens à la première face, puis bascule le dessus vers toi.', 'Reviens à la première face, puis bascule le dessous vers toi.'];
-type Stage = { step: 'home' } | { step: 'camera'; n: number } | { step: 'edit'; n: number; state: State } | { step: 'cube'; n: number; state: State };
+type Stage = { step: 'home' } | { step: 'camera'; n: number } | { step: 'edit'; n: number; state: State; read?: Decoded } | { step: 'cube'; n: number; state: State };
 
 export function ScanPage() {
   const [stage, setStage] = useState<Stage>({ step: 'home' });
@@ -37,8 +38,8 @@ export function ScanPage() {
   const saved = useStore((d) => d.cubes), colors = wcaColors(useStore((d) => d.settings.palette));
   const home = () => setStage({ step: 'home' });
 
-  if (stage.step === 'camera') return <Camera n={stage.n} colors={colors} onCancel={home} onDone={(state) => setStage({ step: 'edit', n: stage.n, state })} />;
-  if (stage.step === 'edit') return <Edit n={stage.n} start={stage.state} colors={colors} onCancel={home} onDone={(state) => setStage({ step: 'cube', n: stage.n, state })} />;
+  if (stage.step === 'camera') return <Camera n={stage.n} colors={colors} onCancel={home} onDone={(read) => setStage({ step: 'edit', n: stage.n, state: read.state, read })} />;
+  if (stage.step === 'edit') return <Edit n={stage.n} start={stage.state} read={stage.read} onRescan={() => setStage({ step: 'camera', n: stage.n })} colors={colors} onCancel={home} onDone={(state) => setStage({ step: 'cube', n: stage.n, state })} />;
   if (stage.step === 'cube') return <Lab n={stage.n} start={stage.state} colors={colors} onClose={home} onEdit={(state) => setStage({ step: 'edit', n: stage.n, state })} />;
   return (
     <Page title="Scan">
@@ -91,7 +92,7 @@ const SIZE = 360;
 /** Part de l'image couverte par le cadre. */
 const FRAME = 0.78;
 
-function Camera({ n, colors, onDone, onCancel }: { n: number; colors: string[]; onDone: (s: State) => void; onCancel: () => void }) {
+function Camera({ n, colors, onDone, onCancel }: { n: number; colors: string[]; onDone: (d: Decoded) => void; onCancel: () => void }) {
   const video = useRef<HTMLVideoElement>(null), canvas = useRef<HTMLCanvasElement | null>(null);
   const [faces, setFaces] = useState<RGB[][]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -140,9 +141,7 @@ function Camera({ n, colors, onDone, onCancel }: { n: number; colors: string[]; 
     setTwice(false);
     const next = [...faces, rgb];
     if (next.length < 6) return setFaces(next);
-    const byFace: RGB[][] = [];
-    STEPS.forEach((s, i) => (byFace[s.face] = next[i]));
-    onDone(classify(byFace, n));
+    onDone(decode(next, STEPS.map((s) => s.face), n));
   };
   const photo = async (file?: File) => {
     if (!file) return;
@@ -173,24 +172,29 @@ function Camera({ n, colors, onDone, onCancel }: { n: number; colors: string[]; 
   );
 }
 
-function Edit({ n, start, colors, onDone, onCancel }: { n: number; start: State; colors: string[]; onDone: (s: State) => void; onCancel: () => void }) {
+function Edit({ n, start, read, colors, onDone, onCancel, onRescan }: { n: number; start: State; read?: Decoded; onRescan: () => void; colors: string[]; onDone: (s: State) => void; onCancel: () => void }) {
   const [state, setState] = useState(start);
+  useEffect(() => { if (n === 3) prepareSolver(); }, [n]);
   const [brush, setBrush] = useState(0);
+  const [doubts, setDoubts] = useState(read?.doubts ?? []);
   const check = useMemo(() => validate(state, n), [state, n]);
   const counts = useMemo(() => { const c = new Array(6).fill(0); state.forEach((v) => c[v]++); return c as number[]; }, [state]);
   return (
     <Page title="Vérifie les couleurs" actions={<button class="icon-btn ghost" aria-label="Annuler" onClick={onCancel}><Icon name="close" /></button>}>
+      {read?.unsure ? <p class="verdict ko" role="alert">La lecture est trop incertaine. Refais le scan sans reflet, une face à la fois.</p>
+        : doubts.length > 0 && <p class="verdict" role="alert">{doubts.length === 1 ? 'Une case était difficile à lire. Compare la case entourée avec ton cube.' : `${doubts.length} cases étaient difficiles à lire. Compare les cases entourées avec ton cube.`}</p>}
       <p class="hint">Choisis une couleur, puis touche les autocollants à corriger.</p>
-      <Net state={state} n={n} colors={colors} onTap={(i) => {
+      <Net state={state} n={n} colors={colors} marks={doubts} onTap={(i) => {
         // Les centres fixes d'un cube impair ne se changent pas.
         if (n % 2 && i % (n * n) === (n * n - 1) / 2) return;
-        const next = state.slice(); next[i] = brush; setState(next);
+        const next = state.slice(); next[i] = brush; setState(next); setDoubts(doubts.filter((d) => d !== i));
       }} />
       <div class="brushes" role="group" aria-label="Couleur">
         {colors.map((c, f) => <button key={f} aria-pressed={brush === f} aria-label={COLOR_NAMES[f]} onClick={() => setBrush(f)}><i style={{ background: c }} /><small class={counts[f] === n * n ? '' : 'ko'}>{counts[f]}/{n * n}</small></button>)}
       </div>
       <p class={`verdict ${check.ok ? 'ok' : 'ko'}`} role="status">{check.ok ? <><Icon name="check" />Ce cube peut exister.</> : check.reason}</p>
       {check.fixed && <button class="btn wide" onClick={() => setState(check.fixed!)}>Remettre la face dans le bon sens</button>}
+      {read && <button class="btn wide" onClick={onRescan}><Icon name="camera" />Refaire le scan</button>}
       <button class="btn primary wide" disabled={!check.ok} onClick={() => onDone(state)}>Voir en 3D</button>
     </Page>
   );

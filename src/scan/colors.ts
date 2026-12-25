@@ -4,12 +4,12 @@ export type RGB = [number, number, number];
  * Proportions de rouge, vert et bleu, presque indépendantes de la luminosité : une face dans l'ombre
  * garde les mêmes. La luminosité ne compte que pour départager (blanc / jaune, rouge / orange).
  */
-function feature([r, g, b]: RGB): number[] {
+export function feature([r, g, b]: RGB): number[] {
   const m = Math.hypot(r, g, b) + 15;
   return [(r / m) * 100, (g / m) * 100, (b / m) * 100, (m / 255) * 8];
 }
 
-const dist = (a: number[], b: number[]) => a.reduce((t, v, k) => t + (v - b[k]) ** 2, 0);
+export const dist = (a: number[], b: number[]) => a.reduce((t, v, k) => t + (v - b[k]) ** 2, 0);
 
 /** Couleurs habituelles, dans l'ordre des faces U R F D L B (blanc en haut, vert devant). */
 export const TYPICAL: RGB[] = [[235, 235, 235], [190, 25, 40], [0, 150, 75], [245, 215, 0], [255, 110, 20], [0, 75, 175]];
@@ -17,15 +17,16 @@ export const TYPICAL: RGB[] = [[235, 235, 235], [190, 25, 40], [0, 150, 75], [24
 /**
  * Attribue une face à chaque autocollant. `samples[f]` = couleurs lues sur la face f, ligne par ligne.
  * Cube impair : les centres servent de référence, donc l'éclairage importe peu.
- * Chaque couleur reçoit exactement n² autocollants.
+ * Chaque couleur reçoit exactement n² autocollants. `given` impose des cases déjà connues et les couleurs de départ.
  */
-export function classify(samples: RGB[][], n: number): Uint8Array {
+export function classify(samples: RGB[][], n: number, given?: { known: Map<number, number>; refs: number[][] }): Uint8Array {
   const all = samples.flat().map(feature), size = n * n;
   const mid = (size - 1) / 2;
-  let refs = n % 2 ? samples.map((f) => feature(f[mid])) : TYPICAL.map(feature);
+  let refs = given ? given.refs : n % 2 ? samples.map((f) => feature(f[mid])) : TYPICAL.map(feature);
+  const fixed = given ? (i: number) => given.known.get(i) ?? -1 : n % 2 ? (i: number) => (i % size === mid ? Math.floor(i / size) : -1) : () => -1;
   let out: Uint8Array = new Uint8Array(all.length);
   for (let round = 0; round < 8; round++) {
-    const next = assign(all, refs, size, n % 2 ? (i) => (i % size === mid ? Math.floor(i / size) : -1) : () => -1);
+    const next = assign(all, refs, size, fixed);
     const stable = round > 0 && next.every((v, i) => v === out[i]);
     out = next;
     if (stable) break;

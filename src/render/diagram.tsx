@@ -159,7 +159,7 @@ export function CaseDiagram({ set, alg, colors, size }: { set: AlgSet; alg: Alg;
 }
 
 /** Patron à plat des six faces. */
-export function Net({ state, n, colors, onTap, active }: { state: ArrayLike<number>; n: number; colors: string[]; onTap?: (i: number) => void; active?: number }) {
+export function Net({ state, n, colors, onTap, active, marks = [] }: { state: ArrayLike<number>; n: number; colors: string[]; onTap?: (i: number) => void; active?: number; /** cases entourées, à vérifier */ marks?: number[] }) {
   const at = [[1, 0], [2, 1], [1, 1], [1, 2], [0, 1], [3, 1]], cell = 30 / n, pad = Math.max(0.35, 0.9 - n * 0.08);
   return (
     <svg viewBox="0 0 126 94" class="net" role={onTap ? 'group' : 'img'} aria-label="Patron du cube">
@@ -174,6 +174,10 @@ export function Net({ state, n, colors, onTap, active }: { state: ArrayLike<numb
                 <rect key={k} x={(k % n) * cell + pad} y={Math.floor(k / n) * cell + pad} width={cell - 2 * pad} height={cell - 2 * pad}
                   rx={cell * 0.14} fill={v > 5 ? GREY : colors[v]} onClick={onTap && (() => onTap(i))} />
               );
+            })}
+            {marks.filter((i) => Math.floor(i / (n * n)) === f).map((i) => {
+              const k = i % (n * n), box = { x: (k % n) * cell + pad / 2, y: Math.floor(k / n) * cell + pad / 2, width: cell - pad, height: cell - pad, rx: cell * 0.16 };
+              return <g key={`m${k}`} class="mark"><rect class="out" {...box} /><rect class="in" {...box} /></g>;
             })}
           </g>
         );
