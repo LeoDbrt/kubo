@@ -36,7 +36,7 @@ export function LearnPage() {
 export function LearnCard() {
   const stars = useStore((d) => d.learn.stars), done = LESSONS.filter((l) => stars[l.id]).length, next = nextLesson(stars);
   return (
-    <a class="learn-card" href={next ? '#/learn' : '#/learn/revision'}>
+    <a class="learn-card" href="#/learn">
       <span class="row-main">
         <strong>Apprendre les mouvements</strong>
         <small>{done ? `${done} ${done > 1 ? 'leçons réussies' : 'leçon réussie'} sur ${LESSONS.length}` : 'Huit petites leçons pour retenir dans quel sens ça tourne.'}</small>

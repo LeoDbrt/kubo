@@ -324,6 +324,8 @@ input[type='color']::-webkit-color-swatch-wrapper { padding: 0; } input[type='co
 .ask b, .say b { font-family: var(--mono); }
 .lesson-stage { height: min(230px, 32dvh); border-radius: var(--r); }
 .lesson-stage.short { height: min(170px, 25dvh); }
+/* Au doigt, il faut de grandes cases. */
+.lesson-stage.tall { height: min(320px, 46dvh); }
 .lesson-stage.active { background: var(--card); box-shadow: inset 0 0 0 2px var(--mark); }
 .teach { display: grid; gap: 8px; }
 .say { min-height: 76px; display: grid; place-content: center; text-align: center; font-size: 17px; }

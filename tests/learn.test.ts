@@ -3,7 +3,7 @@ import { Vector3 } from 'three';
 import { stickerPos } from '../src/cube/cube.ts';
 import { parseMove } from '../src/cube/moves.ts';
 import { LESSONS, nextLesson } from '../src/learn/lessons.ts';
-import { answer, makeSession, reviewSession, stars, type Question } from '../src/learn/session.ts';
+import { answer, judge, makeSession, reviewSession, stars, type Question } from '../src/learn/session.ts';
 import { sentence, wayOf } from '../src/learn/words.ts';
 import { stickerMatrix, turnMatrix } from '../src/render/cube3d.ts';
 
@@ -102,6 +102,18 @@ describe('séance', () => {
     s = answer(answer(answer(s, q, false), q, false), q, true);
     expect([s.queue.length, s.done, s.missed]).toEqual([0, 1, 1]);
     expect(s.log).toEqual(moves(q).map((m) => [m, false]));
+  });
+  it('dans une suite, seul le mouvement raté est noté faux', () => {
+    const s = makeSession(LESSONS.find((l) => l.id === 'suites')!), q: Question = { kind: 'turn', moves: ['R', 'U', "R'", "U'"] };
+    expect(answer({ ...s, queue: [q] }, q, false, 2).log).toEqual([['R', true], ['U', true], ["R'", false]]);
+    expect(answer({ ...s, queue: [q] }, q, true).log).toEqual([['R', true], ['U', true], ["R'", true], ["U'", true]]);
+  });
+  it('une couche hors de la leçon est un doigt qui dérape, pas une faute', () => {
+    const known = LESSONS[0].pool;
+    expect(judge('R', 'R', known)).toBe('ok');
+    expect(judge('R', "R'", known)).toBe('ko');
+    expect(judge('R', 'L', known)).toBe('ko');
+    expect(judge('R', 'M', known)).toBe('retry');
   });
   it('étoiles', () => {
     const s = makeSession(LESSONS[0]);

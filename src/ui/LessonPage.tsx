@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { applyAlg, solved, type State } from '../cube/cube.ts';
 import { parseMove } from '../cube/moves.ts';
 import { LESSONS, nextLesson } from '../learn/lessons.ts';
 import { finish } from '../learn/progress.ts';
-import { answer, makeSession, reviewSession, stars, type Question, type Session } from '../learn/session.ts';
+import { answer, judge, makeSession, reviewSession, stars, type Question, type Session } from '../learn/session.ts';
 import { sentence } from '../learn/words.ts';
 import { wcaColors } from '../render/colors.ts';
 import type { Cube3D } from '../render/cube3d.ts';
@@ -14,6 +14,14 @@ import { Icon } from './icons.tsx';
 import { Confirm, go, plural } from './kit.tsx';
 
 const START = solved(3);
+
+/** Vrai juste après un changement d'écran : le second appui d'un double appui ne doit pas agir sur la suite. */
+function useTooSoon(...changes: unknown[]) {
+  const since = useRef(0);
+  useLayoutEffect(() => { since.current = performance.now(); }, changes);
+  return () => performance.now() - since.current < 350;
+}
+
 type Verdict = { ok: boolean; question: Question; /** le bon mouvement */ move: string; given: string };
 
 export const Stars = ({ n }: { n: number }) => (
@@ -39,6 +47,9 @@ function Lesson({ id }: { id: string }) {
   const palette = useStore((d) => d.settings.palette), speed = useStore((d) => d.settings.speed), colors = wcaColors(palette);
   const cube = useRef<Cube3D | null>(null), frame = useRef(0), busy = useRef(false), state = useRef<State>(START), next = useRef<HTMLButtonElement>(null);
 
+  const tooSoon = useTooSoon(card, round, verdict);
+  /** mouvements au programme : un geste sur une autre couche ne compte pas */
+  const known = useMemo(() => LESSONS.filter((l) => (lesson ? l === lesson : get().learn.stars[l.id])).flatMap((l) => l.pool.flatMap((m) => m.split(' '))), []);
   const teaching = card < cards.length ? cards[card] : null;
   const question = teaching ? null : verdict?.question ?? session.queue[0] ?? null;
 
@@ -82,8 +93,8 @@ function Lesson({ id }: { id: string }) {
   const show = (move: string) => { setShown(move); demo(move); };
 
   const reply = (ok: boolean, move: string, given: string, before = START) => {
-    if (verdict || !question) return;
-    const after = answer(session, question, ok);
+    if (verdict || !question || tooSoon()) return;
+    const after = answer(session, question, ok, step);
     setSession(after);
     setVerdict({ ok, question, move, given });
     if (!after.queue.length) update((d) => ({ learn: finish(d.learn, lesson?.id ?? null, after) }));
@@ -94,12 +105,16 @@ function Lesson({ id }: { id: string }) {
     if (teaching === 'geste') { setShown(move); play(move, state.current, 220); return; }
     if (question?.kind !== 'turn') return;
     const want = question.moves[step];
-    if (move !== want) return reply(false, want, move, state.current);
+    const result = judge(want, move, known);
+    setShown(result === 'retry' ? move : null);
+    if (result === 'retry') return;
+    if (result === 'ko') return reply(false, want, move, state.current);
     play(move, state.current, 220);
     setStep(step + 1);
     if (step + 1 === question.moves.length) reply(true, want, move);
   };
   const forward = () => {
+    if (tooSoon()) return;
     if (teaching) return setCard(card + 1);
     setVerdict(null);
     setRound(round + 1);
@@ -119,7 +134,7 @@ function Lesson({ id }: { id: string }) {
         <div class="lesson-bar" role="progressbar" aria-label="Avancée de la leçon" aria-valuemin={0} aria-valuemax={session.total} aria-valuenow={session.done}><i style={{ transform: `scaleX(${session.done / session.total})` }} /></div>
       </header>
       <h1 class="ask">{title}</h1>
-      <div class={`lesson-stage ${active ? 'active' : ''} ${question?.kind === 'pick' ? 'short' : ''}`}>
+      <div class={`lesson-stage ${active ? 'active' : ''} ${question?.kind === 'pick' ? 'short' : question?.kind === 'turn' || teaching === 'geste' ? 'tall' : ''}`}>
         <CubeView n={3} colors={colors} state={START} onReady={(c) => { cube.current = c; setReady(!!c); }} label="Cube 3D" onTurn={active ? turn : undefined} />
       </div>
       {ready === false && <p class="verdict ko">Cette leçon a besoin de la 3D, qui ne marche pas sur ce navigateur.</p>}
@@ -148,7 +163,7 @@ function Lesson({ id }: { id: string }) {
       ))}</div>}
       {question?.kind === 'turn' && <>
         {question.moves.length > 1 && <p class="steps" aria-label={`${step} faits sur ${question.moves.length}`}>{question.moves.map((m, i) => <span key={i} class={i < step ? 'done' : i === step ? 'now' : ''}>{m}</span>)}</p>}
-        <p class="hint centre">Glisse ton doigt sur la couche à tourner.</p>
+        <p class="hint centre" role="status">{shown && !verdict ? <>Tu as tourné une autre couche (<b>{shown}</b>). Réessaie, ça ne compte pas.</> : 'Glisse ton doigt sur la couche à tourner.'}</p>
       </>}
 
       {verdict && <div class={`feedback ${verdict.ok ? 'ok' : 'ko'}`}>
@@ -171,6 +186,7 @@ const Tick = ({ verdict, option }: { verdict: Verdict | null; option: string }) 
 function Result({ session, review, lessonId }: { session: Session; review: boolean; lessonId: string | null }) {
   const best = useStore((d) => d.learn.stars), following = nextLesson(best), first = session.total - session.missed;
   const wrong = [...new Set(session.log.filter(([, ok]) => !ok).map(([m]) => m))];
+  const tooSoon = useTooSoon();
   useEffect(() => window.scrollTo(0, 0), []);
   return (
     <div class="page result">
@@ -179,7 +195,7 @@ function Result({ session, review, lessonId }: { session: Session; review: boole
       <p class="score"><strong>{first} sur {session.total}</strong> du premier coup</p>
       {!review && lessonId && best[lessonId] > stars(session) && <p class="hint">Ton meilleur résultat reste {plural(best[lessonId], 'étoile')}.</p>}
       {wrong.length > 0 && <section><h2>À revoir</h2><ul class="wrong">{wrong.map((m) => <li key={m}><b>{m}</b> {sentence(m)}</li>)}</ul></section>}
-      <div class="stack">
+      <div class="stack" onClickCapture={(e) => { if (tooSoon()) { e.preventDefault(); e.stopPropagation(); } }}>
         <a class="btn primary wide tall-btn" href={`#/learn/${following?.id ?? 'revision'}`} onClick={(e) => { if (review && !following) { e.preventDefault(); go('learn'); } }}>{following ? `Leçon suivante : ${following.name}` : review ? 'Terminé' : 'Réviser'}</a>
         <a class="btn wide" href="#/learn">Retour au parcours</a>
       </div>

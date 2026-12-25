@@ -82,8 +82,14 @@ export function reviewSession(doneIds: string[], score: Record<string, [good: nu
 
 const asked = (q: Question) => (q.kind === 'turn' ? q.moves : [q.move]);
 
-/** Enregistre une réponse à la question en cours ; toute autre question est ignorée. */
-export function answer(s: Session, question: Question, ok: boolean): Session {
+/** Un geste sur une couche que la leçon n'utilise pas est un doigt qui dérape : on laisse réessayer. */
+export const judge = (want: string, given: string, known: string[]): 'ok' | 'ko' | 'retry' => (given === want ? 'ok' : known.includes(given) ? 'ko' : 'retry');
+
+/**
+ * Enregistre une réponse à la question en cours ; toute autre question est ignorée.
+ * `at` : place du mouvement raté dans une suite. Ceux d'avant sont justes, ceux d'après n'ont pas été essayés.
+ */
+export function answer(s: Session, question: Question, ok: boolean, at = 0): Session {
   if (s.queue[0] !== question) return s;
   const rest = s.queue.slice(1), again = s.retry.includes(question);
   return {
@@ -92,7 +98,7 @@ export function answer(s: Session, question: Question, ok: boolean): Session {
     done: s.done + (ok ? 1 : 0),
     missed: s.missed + (ok || again ? 0 : 1),
     retry: ok || again ? s.retry : [...s.retry, question],
-    log: again ? s.log : [...s.log, ...asked(question).map((m): [string, boolean] => [m, ok])],
+    log: again ? s.log : [...s.log, ...(ok ? asked(question) : asked(question).slice(0, at + 1)).map((m, i): [string, boolean] => [m, ok || i < at])],
   };
 }
 
