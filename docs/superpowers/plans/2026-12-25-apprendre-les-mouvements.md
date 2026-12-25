@@ -70,15 +70,15 @@ Vies, monnaie, classement, rappels, sons, série de jours, leçons sur les cubes
 
 ## Review Focus
 
-1. Double appui rapide sur une réponse : elle compte une seule fois (tâche 3).
-2. Glissement pendant qu'une animation joue : ignoré, sans décaler le cube (tâche 5).
-3. Cube déjà orienté avec le doigt avant le geste : le mouvement reconnu suit ce qu'on voit (tâche 2).
-4. Sauvegarde ancienne sans `learn`, ou `learn` abîmé : l'ancienne s'importe, l'abîmée est refusée sans rien effacer (tâche 4).
-5. Leçon quittée au milieu : aucune étoile donnée, et les étoiles déjà gagnées restent (tâche 4).
+1. Double appui rapide sur une réponse : elle compte une seule fois (Task 3).
+2. Glissement pendant qu'une animation joue : ignoré, sans décaler le cube (Task 5).
+3. Cube déjà orienté avec le doigt avant le geste : le mouvement reconnu suit ce qu'on voit (Task 2).
+4. Sauvegarde ancienne sans `learn`, ou `learn` abîmé : l'ancienne s'importe, l'abîmée est refusée sans rien effacer (Task 4).
+5. Leçon quittée au milieu : aucune étoile donnée, et les étoiles déjà gagnées restent (Task 4).
 
 ---
 
-### Tâche 1 : le sens d'un mouvement en mots
+### Task 1: le sens d'un mouvement en mots
 
 **Fichiers :** créer `src/learn/words.ts`, `tests/learn.test.ts` ; modifier `src/ui/MovesPage.tsx`.
 
@@ -105,7 +105,7 @@ Un second test compare `wayOf` à l'image réelle, pour les 36 quarts de tour : 
 - [ ] **Étape 4 :** dans `MovesPage`, `sentence(...)` remplace « quart de tour horaire » sous le nom du mouvement choisi. Seulement si `n === 3` ou si le nom est une face ou une rotation ; sinon le texte actuel reste.
 - [ ] **Étape 5 :** tests verts, types propres, commit « Mouvements : dit dans quel sens ça tourne ».
 
-### Tâche 2 : tourner une couche avec le doigt
+### Task 2: tourner une couche avec le doigt
 
 **Fichiers :** créer `src/render/swipe.ts`, `tests/swipe.test.ts` ; modifier `src/render/cube3d.ts`, `src/ui/CubeView.tsx`.
 
@@ -145,7 +145,7 @@ const move = base + ((dot > 0) === (parseMove(base, 3).turns === 1) ? '' : "'");
 - [ ] **Étape 5 :** dans `CubeView`, si `onTurn` est donné et que le doigt part d'un autocollant, un glissement de 18 px appelle `onTurn` une seule fois et n'oriente pas le cube. Partir à côté du cube l'oriente comme avant. Sans `onTurn`, rien ne change.
 - [ ] **Étape 6 :** tests verts, types propres, commit « Cube 3D : tourne une couche au doigt ».
 
-### Tâche 3 : leçons et séance
+### Task 3: leçons et séance
 
 **Fichiers :** créer `src/learn/lessons.ts`, `src/learn/session.ts` ; compléter `tests/learn.test.ts`.
 
@@ -185,7 +185,7 @@ expect(stars({ ...s, missed: 3 })).toBe(1);
 - [ ] **Étape 3 : implémenter.** Une question `turn` à un mouvement a `moves: [move]` ; `suites` découpe chaque suite en mouvements. `log` note la première réponse de chaque question, pour chacun de ses mouvements.
 - [ ] **Étape 4 :** tests verts, types propres, commit « Leçons de mouvements ».
 
-### Tâche 4 : garder les progrès
+### Task 4: garder les progrès
 
 **Fichiers :** modifier `src/store/store.ts` ; créer `src/learn/progress.ts` ; compléter `tests/logic.test.ts`.
 
@@ -203,7 +203,7 @@ expect(stars({ ...s, missed: 3 })).toBe(1);
 - [ ] **Étape 3 :** implémenter ; `importBackup` vérifie `learn` seulement s'il est présent.
 - [ ] **Étape 4 :** tests verts, types propres, commit « Garde les progrès des leçons ».
 
-### Tâche 5 : l'écran de leçon
+### Task 5: l'écran de leçon
 
 **Fichiers :** créer `src/ui/LessonPage.tsx` ; modifier `src/ui/App.tsx`, `src/styles.css`.
 
@@ -225,7 +225,7 @@ expect(stars({ ...s, missed: 3 })).toBe(1);
   - aucun débordement, réponses visibles sans défiler, aucune erreur de page ; captures relues à l'œil.
 - [ ] **Étape 8 :** commit « Écran de leçon ».
 
-### Tâche 6 : le parcours et la mise en ligne
+### Task 6: le parcours et la mise en ligne
 
 **Fichiers :** créer `src/ui/LearnPage.tsx` ; modifier `src/ui/MovesPage.tsx`, `src/ui/App.tsx`, `src/ui/icons.tsx` (étoile), `src/styles.css`, `README.md`.
 

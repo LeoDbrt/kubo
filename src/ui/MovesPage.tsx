@@ -3,6 +3,7 @@ import { solved } from '../cube/cube.ts';
 import { parseMove } from '../cube/moves.ts';
 import type { Cube3D } from '../render/cube3d.ts';
 import { wcaColors } from '../render/colors.ts';
+import { sentence } from '../learn/words.ts';
 import { MoveIcon } from '../render/diagram.tsx';
 import { useStore } from '../store/store.ts';
 import { CubeView } from './CubeView.tsx';
@@ -81,7 +82,7 @@ export function MovesPage() {
         <CubeView n={n} colors={colors} state={start} onReady={(c) => (cube.current = c)} label="Cube 3D montrant le mouvement choisi" />
         <div class="moves-now" aria-live="polite">
           {current && row ? <>
-            <strong>{current.base}{current.mod}</strong><span>{row.title}</span><small>{AMOUNT[current.mod]}</small>
+            <strong>{current.base}{current.mod}</strong><span>{row.title}</span><small>{n === 3 || /^[RLUDFBxyz]$/.test(current.base) ? sentence(current.base + current.mod) : AMOUNT[current.mod]}</small>
             <button class="btn small" onClick={() => show(current.base, current.mod)}>Revoir</button>
           </> : <span class="hint">Touche un mouvement pour le voir ici.</span>}
         </div>
