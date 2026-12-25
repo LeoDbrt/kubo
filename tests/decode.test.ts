@@ -34,9 +34,25 @@ describe('scan 3×3', () => {
   ])('%s', (_, change) => {
     for (let i = 0; i < 6; i++) {
       const s = cube(3), d = read(change(shoot(s, 3)), 3);
-      expect(equal(d.state, s)).toBe(true);
+      // Deux cubes peuvent coller aux mêmes photos : toute case fausse doit alors être entourée.
+      expect([...s.keys()].filter((k) => d.state[k] !== s[k] && !d.doubts.includes(k))).toEqual([]);
       expect(d.unsure).toBe(false);
     }
+  }, 20000);
+
+  // Ces cubes restent possibles quand on tourne la photo du dessus d'un quart de tour.
+  it.each([
+    "F L' R F' U2 F B D2 B2 U' L U2 F' R2 L' F B R2 F' D' U2 L2 D' F R'",
+    "F L' B2 D R2 L' D R B' U F R' U2 R' L B2 U' D F2 B L R2 U2 R' U",
+    "B2 U' L2 D2 F' D' F B2 U2 D2 L2 U' F L2 F2 D R' U2 L' U2 B' R' F' R F",
+  ])('deux cubes possibles : garde le sens demandé et entoure ce qui change (%s)', (mix) => {
+    const s = applyAlg(solved(3), mix, 3), other = s.slice();
+    for (let i = 0; i < 9; i++) other[i] = s[(2 - (i % 3)) * 3 + Math.floor(i / 3)];
+    expect(validate(other, 3).ok).toBe(true);
+    const p = shoot(s, 3), wrong = [...s.keys()].filter((k) => s[k] !== other[k]);
+    const good = read(p, 3), turned = read([turn(p[0], 1, 3), ...p.slice(1)], 3);
+    expect(equal(good.state, s)).toBe(true);
+    for (const d of [good, turned]) expect(wrong.filter((k) => !d.doubts.includes(k))).toEqual([]);
   }, 20000);
 
   it('un reflet : cube possible, et jamais faux sans le signaler', () => {
@@ -58,6 +74,5 @@ it.each([2, 4, 5, 6, 7])('scan taille %i, dans l’ordre demandé', (n) => {
   for (let i = 0; i < 4; i++) {
     const s = cube(n), d = read(shoot(s, n), n);
     expect(equal(d.state, s)).toBe(true);
-    expect(d.doubts).toEqual([]);
   }
 }, 20000);

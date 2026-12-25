@@ -4,7 +4,7 @@ import { classify, dist, feature, TYPICAL, type RGB } from './colors.ts';
 
 export type Decoded = {
   state: State;
-  /** cases dont la couleur a été déduite des autres pièces : à vérifier à l'œil */
+  /** cases à vérifier à l'œil : couleur déduite des autres pièces, ou deux cubes possibles */
   doubts: number[];
   /** la lecture colle mal à un vrai cube */
   unsure: boolean;
@@ -121,6 +121,8 @@ function layouts(): number[][][] {
   return out;
 }
 let cache: number[][][] | null = null;
+/** Deux cubes à moins de cet écart collent aussi bien aux photos (sinon l'écart dépasse 600). */
+const CLOSE = 300;
 
 /**
  * Retrouve le cube à partir des six photos, dans l'ordre où elles ont été prises.
@@ -188,9 +190,11 @@ export function decode(shots: RGB[][], guide: number[], n: number): Decoded {
   });
   tries.sort((a, b) => a.floor - b.floor);
 
-  let best: { t: Try; c: Placed; e: Placed | null; score: number } | null = null;
+  type Found = { t: Try; c: Placed; e: Placed | null; score: number };
+  let best: Found | null = null;
+  const found = new Map<string, Found>();
   for (const t of tries.slice(0, 6000)) {
-    if (best && t.floor >= best.score) break;
+    if (best && t.floor >= best.score + CLOSE) break;
     const [cc, ec] = tables[t.o].map((tab) => tab.map((s) => s.by[pick(s.faces, t.code)]));
     const base = t.floor - tables[t.o].reduce((a, tab) => a + tab.reduce((b, s) => b + Math.min(...s.by[pick(s.faces, t.code)].flat()), 0), 0);
     let c = balance(cc, place(cc, 3), 3), e = ec ? balance(ec, place(ec, 2), 2) : null;
@@ -199,17 +203,23 @@ export function decode(shots: RGB[][], guide: number[], n: number): Decoded {
       if (c2.total - c.total < e2.total - e.total) c = c2; else e = e2;
     }
     const score = base + c.total + (e?.total ?? 0);
+    const key = [c.who, c.how, e?.who, e?.how].join('/');
+    if (score < (found.get(key)?.score ?? Infinity)) found.set(key, { t, c, e, score });
     if (!best || score < best.score) best = { t, c, e, score };
   }
 
-  const { t, c, e } = best!, { where, name } = options[t.o];
+  const { t } = best!, { where, name } = options[t.o];
   const at = (f: number, p: number) => where.indexOf(f) * size + spin[(t.code >> (2 * f)) & 3][p];
   // Couleurs sûres : pièces reconnues et centres. Le reste (grands cubes) est réparti autour d'elles.
-  const known = new Map<number, number>();
-  const put = (kind: Kind, p: Placed) => p.who.forEach((w, s) => kind.slots[s].forEach((i, j) =>
-    known.set(i, Math.floor(kind.slots[w][(j + kind.ways - p.how[s]) % kind.ways] / size))));
-  put(corners, c);
-  if (edges && e) put(edges, e);
+  const colours = (of: Found) => {
+    const known = new Map<number, number>();
+    const put = (kind: Kind, p: Placed) => p.who.forEach((w, s) => kind.slots[s].forEach((i, j) =>
+      known.set(i, Math.floor(kind.slots[w][(j + kind.ways - p.how[s]) % kind.ways] / size))));
+    put(corners, of.c);
+    if (edges && of.e) put(edges, of.e);
+    return known;
+  };
+  const known = colours(best!);
   if (oddCube) for (let f = 0; f < 6; f++) known.set(f * size + mid, f);
 
   const state: State = new Uint8Array(6 * size), doubts: number[] = [];
@@ -222,5 +232,10 @@ export function decode(shots: RGB[][], guide: number[], n: number): Decoded {
     if (!isMid && name[nearest] !== state[i]) doubts.push(i);
   }
   // Mesuré sur des scans simulés : un bon 3×3 reste sous 2700, une face prise en double dépasse 6200.
-  return { state, doubts, unsure: doubts.length > Math.max(7, size / 2) || (n === 3 && best!.score > 6000) };
+  const unsure = doubts.length > Math.max(7, size / 2) || (n === 3 && best!.score > 6000);
+  // Une face tournée donne parfois un autre cube possible : on montre ce qui les distingue.
+  if (n <= 3) for (const other of found.values()) {
+    if (other.score < best!.score + CLOSE) colours(other).forEach((v, i) => { if (v !== state[i] && !doubts.includes(i)) doubts.push(i); });
+  }
+  return { state, doubts, unsure };
 }

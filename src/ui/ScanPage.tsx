@@ -182,7 +182,7 @@ function Edit({ n, start, read, colors, onDone, onCancel, onRescan }: { n: numbe
   return (
     <Page title="Vérifie les couleurs" actions={<button class="icon-btn ghost" aria-label="Annuler" onClick={onCancel}><Icon name="close" /></button>}>
       {read?.unsure ? <p class="verdict ko" role="alert">La lecture est trop incertaine. Refais le scan sans reflet, une face à la fois.</p>
-        : doubts.length > 0 && <p class="verdict" role="alert">{doubts.length === 1 ? 'Une case était difficile à lire. Compare la case entourée avec ton cube.' : `${doubts.length} cases étaient difficiles à lire. Compare les cases entourées avec ton cube.`}</p>}
+        : doubts.length > 0 && <p class="verdict" role="alert">{doubts.length === 1 ? 'Une case à vérifier : compare la case entourée avec ton cube.' : `${doubts.length} cases à vérifier : compare les cases entourées avec ton cube.`}</p>}
       <p class="hint">Choisis une couleur, puis touche les autocollants à corriger.</p>
       <Net state={state} n={n} colors={colors} marks={doubts} onTap={(i) => {
         // Les centres fixes d'un cube impair ne se changent pas.

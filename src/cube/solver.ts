@@ -1,4 +1,6 @@
 import type { SolverRequest } from './solver.worker.ts';
+// Intégré à l'app : chargé à part, ce fichier échouait parfois au démarrage.
+import SolverWorker from './solver.worker.ts?worker&inline';
 
 type Request = { kind: 'solve'; state: number[] } | { kind: 'random' };
 type Pending = { ok: (alg: string) => void; ko: (e: Error) => void };
@@ -13,7 +15,7 @@ export function prepareSolver() {
 
 function start(): Worker {
   if (worker) return worker;
-  const w = worker = new Worker(new URL('./solver.worker.ts', import.meta.url), { type: 'module' });
+  const w = worker = new SolverWorker();
   w.onmessage = (e: MessageEvent<{ id: number; alg?: string; error?: string }>) => {
     const p = pending.get(e.data.id);
     pending.delete(e.data.id);
