@@ -84,6 +84,9 @@ function sample(ctx: CanvasRenderingContext2D, size: number, n: number): RGB[] {
   return out;
 }
 
+/** Vrai si les deux prises montrent la même face (double appui, cube pas encore tourné). */
+export const sameFace = (a: RGB[], b: RGB[]) => a.every((c, i) => c.every((v, j) => Math.abs(v - b[i][j]) < 22));
+
 const SIZE = 360;
 /** Part de l'image couverte par le cadre. */
 const FRAME = 0.78;
@@ -94,6 +97,7 @@ function Camera({ n, colors, onDone, onCancel }: { n: number; colors: string[]; 
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [live, setLive] = useState<RGB[]>([]);
+  const [twice, setTwice] = useState(false);
   const step = STEPS[faces.length];
   canvas.current ??= Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
 
@@ -130,6 +134,10 @@ function Camera({ n, colors, onDone, onCancel }: { n: number; colors: string[]; 
   }, [ready]);
 
   const add = (rgb: RGB[]) => {
+    const last = faces.at(-1);
+    // On prévient une fois ; un second appui garde quand même la prise.
+    if (last && !twice && sameFace(last, rgb)) return setTwice(true);
+    setTwice(false);
     const next = [...faces, rgb];
     if (next.length < 6) return setFaces(next);
     const byFace: RGB[][] = [];
@@ -154,11 +162,12 @@ function Camera({ n, colors, onDone, onCancel }: { n: number; colors: string[]; 
       </div>
       <div class="scan-dots" aria-hidden="true">{STEPS.map((s, i) => <i key={i} class={i < faces.length ? 'on' : ''} style={i < faces.length && odd ? { background: colors[s.face] } : undefined} />)}</div>
       <div class="scan-actions">
-        <button class="btn" disabled={!faces.length} onClick={() => setFaces(faces.slice(0, -1))}><Icon name="undo" />Refaire</button>
+        <button class="btn" disabled={!faces.length} onClick={() => { setTwice(false); setFaces(faces.slice(0, -1)); }}><Icon name="undo" />Refaire</button>
         {error ? (
           <label class="btn primary file"><Icon name="camera" />Photo<input key={faces.length} type="file" accept="image/*" capture="environment" onChange={(e) => void photo(e.currentTarget.files?.[0])} /></label>
         ) : <button class="btn primary" disabled={!ready} onClick={() => { const v = video.current!; add(grab(v, v.videoWidth, v.videoHeight)); }}><Icon name="camera" />{ready ? 'Capturer' : 'Ouverture…'}</button>}
       </div>
+      {twice && <p class="verdict ko" role="alert">C’est la même face que la précédente. Tourne le cube, puis capture à nouveau.</p>}
       <p class="hint">Remplis le cadre avec la face, et évite les reflets. Tu pourras corriger les couleurs à la fin.</p>
     </Page>
   );

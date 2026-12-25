@@ -58,3 +58,12 @@ describe('validation', () => {
     expect(fixed).toBeGreaterThanOrEqual(18);
   });
 });
+
+it('repère une face capturée deux fois', async () => {
+  const { sameFace } = await import('../src/ui/ScanPage.tsx');
+  const face = Array.from({ length: 9 }, (_, i): [number, number, number] => (i % 2 ? [200, 30, 30] : [20, 140, 60]));
+  const noisy = face.map((c) => c.map((v) => v + 9) as [number, number, number]);
+  const other = face.map((c, i) => (i === 4 ? [225, 205, 30] : c) as [number, number, number]);
+  expect(sameFace(face, noisy)).toBe(true);
+  expect(sameFace(face, other)).toBe(false);
+});
