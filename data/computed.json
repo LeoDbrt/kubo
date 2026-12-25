@@ -1,0 +1,672 @@
+{
+ "sv": [
+  {
+   "key": ".cuuuuuubd..........c..u..u.........u.........b.......",
+   "algs": [
+    "R U R'"
+   ]
+  },
+  {
+   "key": ".uuuucbuu.b.......d....u..u.........u.c...............",
+   "algs": [
+    "R U2 L' R' U2 R U R' U2 L",
+    "R U R D R' U R D' R' U' R'",
+    "R U L' U' L U R' U' L' U L"
+   ]
+  },
+  {
+   "key": ".cuuuu.ubd..........c..u..u...........u.......bu......",
+   "algs": [
+    "R U' L' U R' U' R L U2 R'",
+    "R U2 R U' L' U R' U' R' L",
+    "L R U' R' U L' U' R U2 R'"
+   ]
+  },
+  {
+   "key": ".ubcuuuuu..c...........u..u.........ub.......d........",
+   "algs": [
+    "R U L' U' L' U R' U' L U L",
+    "R U' R' F' R U2 R' U2 R' F R",
+    "R U' L' U' L U2 R' U2 L' U L"
+   ]
+  },
+  {
+   "key": ".c.uuu.ubd........u.c..u..u..................ubu......",
+   "algs": [
+    "R U R' U R' U' R U' R' U2 R",
+    "R U R' U2 R U2 R' U' R U' R'",
+    "R U R' U' L' U R U' L U R'"
+   ]
+  },
+  {
+   "key": ".c.uuu.ubd..........c..u..u.........u.u......ub.......",
+   "algs": [
+    "U' R U R D R' U R D' R2",
+    "L' U R U' L U R' U' R U R'",
+    "U' R U2 R2 D' R U R' D R"
+   ]
+  },
+  {
+   "key": ".c.uuuuubd.u........c..u..u...................bu......",
+   "algs": [
+    "U L' R U R' U R U' R' U2 L",
+    "U F U F' R U F U2 F' U R'",
+    "U2 L U L' U' R U2 L U2 R' L'"
+   ]
+  },
+  {
+   "key": ".c.uuu.ubd.u......u.c..u..u.........u.........b.......",
+   "algs": [
+    "R U2 R D R' U' R D' R2",
+    "U L' R U R' U' L U' R U2 R'",
+    "R U' R' U' R U' R2 U2 R U R' U R"
+   ]
+  },
+  {
+   "key": ".ubcuuuu...c........u..u..u..........b.......d.u......",
+   "algs": [
+    "R L' U R' U' L",
+    "L' R U R' U' L",
+    "R U2 R' U R U2 R'"
+   ]
+  },
+  {
+   "key": "buuuuuucu......u...b...u............d..........c......",
+   "algs": [
+    "L R U' R' U L' U2 R U' R'",
+    "R U' R' U L' U2 R U' R' U2 L",
+    "R U' R' U' L' U2 R U R' U2 L"
+   ]
+  },
+  {
+   "key": ".cuuuu.ubd.....u..u.c..u......................bu......",
+   "algs": [
+    "R U' R' U' R U' R'"
+   ]
+  },
+  {
+   "key": ".cuuuu.ubd.....u....c..u............u.u.......b.......",
+   "algs": [
+    "R U2 R' U' L' U R U' R' L",
+    "R U L' U R U' L U R' U' R'",
+    "R U' R' U L U' R U L' U R'"
+   ]
+  },
+  {
+   "key": ".c.uuuuubd.....u....c..u.....................ubu......",
+   "algs": [
+    "R U R2 U' R U' R' U2 R",
+    "R U R2 U L U' R U L'",
+    "U' R' U2 R U R' U R2 U' R'"
+   ]
+  },
+  {
+   "key": ".c.uuu.ubd.....u..u.c..u............u........ub.......",
+   "algs": [
+    "R' U L U' R2 U R' L'",
+    "R U R' U' R U2 R' U' R U' R'",
+    "R F' U R' U R U2 F U2 R'"
+   ]
+  },
+  {
+   "key": ".ubcuuuu...c...u....u..u............ub.......d........",
+   "algs": [
+    "R U' R' U' R U R' U' R U' R'",
+    "U' r U' r' U R U2 r R' U' r'",
+    "U' r U' r' U' r R' U2 R U r'"
+   ]
+  },
+  {
+   "key": ".c.uuuuubd.u...u....c..u............u.........b.......",
+   "algs": [
+    "R U' R D R' U2 R D' R2",
+    "R U' L' R' U R U' L U2 R'",
+    "R U L' U R' U' L U R U' R'"
+   ]
+  },
+  {
+   "key": ".ubcuuuu.u.c...u.......u.............b.......d.u......",
+   "algs": [
+    "R2 U R' U R' U' R2 U R' U' R U' R2",
+    "R U R' U R' U2 R2 U R2 U R2 U2 R'",
+    "R U R' U R U2 R2 U' R2 U' R2 U2 R"
+   ]
+  },
+  {
+   "key": ".c.uuu.ubd.u...u....c..u..............u.......bu......",
+   "algs": [
+    "U2 L R U' R2 U L' U' R",
+    "U' R U2 F' U2 R' U' R U' F R'",
+    "U R' U R' U R' U' R2 U2 R' U R"
+   ]
+  },
+  {
+   "key": ".cuuuuuubd..........c..u.....u................bu......",
+   "algs": [
+    "U2 R L U' R' U L'",
+    "U2 L R U' R' U L'",
+    "U2 R U' F R' U R U' F' U R'"
+   ]
+  },
+  {
+   "key": ".cuuuu.ubd........u.c..u.....u......u.........b.......",
+   "algs": [
+    "U2 R U R2 U2 R' U R2 U' R2 U R' U R",
+    "R U' R U2 R' U R' U2 R U2 R U R' U' R'",
+    "R U' R U2 R' U' R U' R' U2 R' U2 R U R'"
+   ]
+  },
+  {
+   "key": ".uuuucbuu.b.......d....u.....u........c........u......",
+   "algs": [
+    "R U L R' U' R' U L' U' R",
+    "R U R' U R' U2 R U R' U R",
+    "R U R' U2 R U R' U R U2 R'"
+   ]
+  },
+  {
+   "key": ".c.uuuuubd..........c..u.....u......u........ub.......",
+   "algs": [
+    "U' L' U R2 U' L U R' U R'",
+    "R U R D' R U' R' D R U R",
+    "U' L U' R2 U R' L' U2 R U R2"
+   ]
+  },
+  {
+   "key": ".ubcuuuu.u.c...........u.....u......ub.......d........",
+   "algs": [
+    "R U' R2 U' R2 U' R2 U2 R",
+    "L' R U R' U L U L' U L"
+   ]
+  },
+  {
+   "key": ".c.uuu.ubd..........c..u.....u........u......ubu......",
+   "algs": [
+    "R U' R' U' R U' R2 U' R U' R' U2 R",
+    "R' U2 R' U R' U' R' U R2 U R2 U R'",
+    "R U2 R' U R U2 R2 U2 R U R' U R"
+   ]
+  },
+  {
+   "key": ".ubcuuuuu..c...........u.....u.......b.......d.u......",
+   "algs": [
+    "R U R' U' R U R' U R U2 R'",
+    "R U R' U2 R' U2 R U R' U R",
+    "R U R' U L U' R' U L' U' R"
+   ]
+  },
+  {
+   "key": ".c.uuu.ubd.u......u.c..u.....u................bu......",
+   "algs": [
+    "R U2 R' U R U' R' U R U2 R'",
+    "U' R' U2 R U2 R2 U R2 U' R U R"
+   ]
+  },
+  {
+   "key": ".c.uuu.ubd.u........c..u.....u......u.u.......b.......",
+   "algs": [
+    "R U R2 U2 R U R' U R"
+   ]
+  }
+ ],
+ "oll4": [
+  {
+   "key": "u--uuuuuuuuuuuuu----............----............................----............-uu-............",
+   "algs": [
+    "2R2 B2 U2 2L U2 2R' U2 2R U2 F2 2R F2 2L' B2 2R2",
+    "2L2 B2 U2 2R' U2 2L U2 2L' U2 F2 2L' F2 2R B2 2L2",
+    "R 2R2 B2 U2 2L U2 2R' U2 2R U2 F2 2R F2 2L' B2 2R2 R'"
+   ]
+  },
+  {
+   "key": "----uuuuuuuuuuu----u............---u............................----............-uuu............",
+   "algs": [
+    "R' U' F' U F R U' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "F' U' L' U L F U2 Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R' U' R' F R F' U R Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'"
+   ]
+  },
+  {
+   "key": "----uuuuuuuu-uuu---u............----............................---u............-uuu............",
+   "algs": [
+    "F U R U' R' F' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R' U' F U R U' R' F' R Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "F U R U' R' F' Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2"
+   ]
+  },
+  {
+   "key": "----uuuuuuuuuuu-u---............----............................u---............uuu-............",
+   "algs": [
+    "F R U R' U' F' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "F' U' L' U L F Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R' U' F' U F R U Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'"
+   ]
+  },
+  {
+   "key": "----uuuuuuuu-uuu----............u---............................u---............uuu-............",
+   "algs": [
+    "R U2 R' U' R U' R' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "3Rw U2 R' U' R U' 3Rw' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "F U R U' R' F' U2 Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'"
+   ]
+  },
+  {
+   "key": "---uuuuuuuuu-uu-----............---u............................---u............-uuu............",
+   "algs": [
+    "R U R' U R U2 R' U Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 F U R U' R' F'",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 R U R' U R U2 R'"
+   ]
+  },
+  {
+   "key": "-uu--uuu-uuuuuu-u---............----............................uuu-............u---............",
+   "algs": [
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 F' U' L' U L F",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 U' R' U' F' U F R",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 U' R U2 R' U' R U' R'"
+   ]
+  },
+  {
+   "key": "---uuuuuuuuu-uu-u---............u---............................u---............-uu-............",
+   "algs": [
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 F R U R' U' F'",
+    "F R U R' U' R U R' U' F' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "Lw2 B2 U2 Rw' U2 Lw U2 Lw' U2 F2 Lw' F2 Rw B2 Lw2 F R U R' U' F'"
+   ]
+  },
+  {
+   "key": "-uu--uuu-uuuuuu----u............---u............................-uu-............---u............",
+   "algs": [
+    "F U R U' R' U R U' R' F' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 3Rw U R' U R U2 3Rw'",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 U2 F R U R' U' F'"
+   ]
+  },
+  {
+   "key": "----uuuuuuuu-uu-u--u............----............................u--u............-uu-............",
+   "algs": [
+    "R U2 R2 U' R2 U' R2 U2 R U Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 R U R' U R U' R' U R U2 R'",
+    "R U2 R2 U' R2 U' R2 U2 R U Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2"
+   ]
+  },
+  {
+   "key": "----uuuuuuuu-uu-----............u--u............................----............uuuu............",
+   "algs": [
+    "F U R U' R' U R U' R' F' U Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R' F' U' F U' R U R' U R U' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 U R' U' R' F R F' U R"
+   ]
+  },
+  {
+   "key": "----uuuuuuuu-uu-u---............----............................---u............uuuu............",
+   "algs": [
+    "R U R' U R U2 R' U2 Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "F' 3Rw U R' U' 3Rw' F R U' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R U R' U R U2 R' U2 Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2"
+   ]
+  },
+  {
+   "key": "----uuuuuuuu-uu-u--u............u---............................----............-uuu............",
+   "algs": [
+    "R U2 R' U' R U' R' U' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R U2 R' U' R U' R' U' Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 U2 R U2 R' U' R U' R'"
+   ]
+  },
+  {
+   "key": "----uuuuuuuu-uu----u............u--u............................u---............-uu-............",
+   "algs": [
+    "R U2 R' U' R U R' U' R U' R' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R U2 R' U' R U R' U' R U' R' Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 U' R U2 R2 U' R2 U' R2 U2 R"
+   ]
+  },
+  {
+   "key": "----uuuuuuuu-uu-----............---u............................u--u............uuu-............",
+   "algs": [
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 U R U R' U R U2 R'",
+    "R U R' U R U' R' U R U2 R' U Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "Lw2 B2 U2 Rw' U2 Lw U2 Lw' U2 F2 Lw' F2 Rw B2 Lw2 U R U R' U R U2 R'"
+   ]
+  },
+  {
+   "key": "----uuuuuuuuuuuu----............----............................----............uuuu............",
+   "algs": [
+    "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2",
+    "Lw2 B2 U2 Rw' U2 Lw U2 Lw' U2 F2 Lw' F2 Rw B2 Lw2"
+   ]
+  },
+  {
+   "key": "-uu--uuu-uuuuuuu----............----............................-uu-............u--u............",
+   "algs": [
+    "3Rw' U' R U' R' U2 3Rw U' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R' U' F' Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 F U R",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 R U2 R' U' R U' R'"
+   ]
+  },
+  {
+   "key": "---uuuuuuuuu-uuu----............----............................u--u............-uu-............",
+   "algs": [
+    "3Rw U R' U R U2 3Rw' U' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "S R' F R S' R' F' R Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "L U F Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 F' U' L'"
+   ]
+  },
+  {
+   "key": "-uu-uuuuuuuuu--u----............-uu-............................----............u--u............",
+   "algs": [
+    "M' U' M U2 M' U' M U' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 3Rw U2 R' U' R U' 3Rw'",
+    "Lw2 B2 U2 Rw' U2 Lw U2 Lw' U2 F2 Lw' F2 Rw B2 Lw2 3Rw U2 R' U' R U' 3Rw'"
+   ]
+  },
+  {
+   "key": "-uu--uuu-uuuuuuu---u............----............................uuu-............----............",
+   "algs": [
+    "F R U' R' U' R U R' F' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R' F R U R' U' F' U R Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R U2 R' U' R U R' U' R U' R' U' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'"
+   ]
+  },
+  {
+   "key": "-uu-uuuuuuuuu--u---u............-uu-............................u---............----............",
+   "algs": [
+    "R U R' U R U' R' U R U2 R' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R' F' U' F U' R U R' U R U Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "3Rw U R' U R U' R' U R U2 3Rw' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'"
+   ]
+  },
+  {
+   "key": "----uuuuuuuuuuuu---u............----............................u---............-uu-............",
+   "algs": [
+    "F' 3Rw U R' U' 3Rw' F R U2 Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "F U R U2 R' U' R U R' F' U' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R2 D R' U2 R D' R' U2 R' U Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'"
+   ]
+  },
+  {
+   "key": "---uuuuuuuuu-uuu----............u---............................----............-uuu............",
+   "algs": [
+    "F R' F' R U R U' R' U2 Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "F U R U2 R' U' R U R' F' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "L F' L' U' L U F U' L' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'"
+   ]
+  },
+  {
+   "key": "---uuuuuuuuuuuu-u---............----............................----............-uuu............",
+   "algs": [
+    "R U R' U R U2 R' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "3Rw U R' U R U2 3Rw' Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R U2 R' U' R U' R' U Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'"
+   ]
+  },
+  {
+   "key": "-uuu-uuu-uuuuuu-u---............----............................-uu-............---u............",
+   "algs": [
+    "3Rw U2 R' U' R U' 3Rw' U Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 U R U2 R' U' R U' R'",
+    "F' U2 F Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 F' U2 F"
+   ]
+  },
+  {
+   "key": "-uuu-uuu-uuuuuu-----............---u............................uuu-............----............",
+   "algs": [
+    "R' U' R Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 R' U R",
+    "3Rw' U' R U' R' U2 3Rw U2 Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "R' U' R Lw2 B2 U2 Rw' U2 Lw U2 Lw' U2 F2 Lw' F2 Rw B2 Lw2 R' U R"
+   ]
+  },
+  {
+   "key": "---uuuuuuuuuuuu-----............---u............................u---............-uu-............",
+   "algs": [
+    "3Rw' U2 R U R' U 3Rw U Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'",
+    "F U2 F' Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 F U2 F'",
+    "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2 U2 R U R' U R U2 R'"
+   ]
+  }
+ ],
+ "l2c": [
+  {
+   "key": "......aaa..aaa..aac............bbb..bbb..bbb............acc..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U Rw' U Rw U2 Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..aaa..aca............bbb..bbb..bbb............cac..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U M' U2 M U Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..aaa..acc............bbb..bbb..bbb............acc..acc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..aaa..cca............bbb..bbb..bbb............acc..acc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U Rw' U' Rw U' Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..caa..aac............bbb..bbb..bbb............acc..acc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U' Rw' U' Rw U' Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..aac..caa............bbb..bbb..bbb............acc..acc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U2 Rw' U Rw U2 Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..aaa..cca............bbb..bbb..bbb............aac..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U' Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..aaa..acc............bbb..bbb..bbb............aac..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U' Rw' U Rw U Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..aac..caa............bbb..bbb..bbb............aac..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U Rw' U Rw U Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..caa..aac............bbb..bbb..bbb............aac..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U2 Rw' U' Rw U2 Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..aaa..cac............bbb..bbb..bbb............aca..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U M' U2 M U' Rw'"
+   ]
+  },
+  {
+   "key": "......aac..aaa..caa............bbb..bbb..bbb............aca..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U' Rw' U2 Rw U' Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..aaa..ccc............bbb..bbb..bbb............aaa..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U2 Rw'"
+   ]
+  },
+  {
+   "key": "......aac..aac..caa............bbb..bbb..bbb............aaa..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U Rw' U' Rw U2 Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..aac..cac............bbb..bbb..bbb............aaa..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U' Rw' U Rw U' Rw'"
+   ]
+  },
+  {
+   "key": "......aaa..caa..cac............bbb..bbb..bbb............aaa..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Rw U Rw' U' Rw U Rw'"
+   ]
+  },
+  {
+   "key": "......aac..caa..aac............bbb..bbb..bbb............aaa..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "M' U2 M U Rw U2 Rw'"
+   ]
+  },
+  {
+   "key": "......aac..aaa..cca............bbb..bbb..bbb............aaa..ccc..ccc............ddd..ddd..ddd............eee..eee..eee............fff..fff..fff......",
+   "algs": [
+    "Lw' U' Lw U Lw' U2 Lw"
+   ]
+  }
+ ],
+ "l2e": [
+  {
+   "key": "0+1+1+0+0-1+",
+   "algs": [
+    "Rw' F U' R F' U Rw",
+    "Rw' U' F R' U F' Rw",
+    "Lw' U F R' U F' U2 Lw"
+   ]
+  },
+  {
+   "key": "0+0+1+0+1-1+",
+   "algs": [
+    "Lw F U' R F' U Lw'",
+    "Lw U' F R' U F' Lw'",
+    "Rw U F R' U F' U2 Rw'"
+   ]
+  },
+  {
+   "key": "0+0-0+1+1-1+",
+   "algs": [
+    "Lw Rw' U' F R' U F' Rw Lw'",
+    "Lw Rw' F U' R F' U Rw Lw'",
+    "Lw Rw' U F U2 R' U F' Rw Lw'"
+   ]
+  },
+  {
+   "key": "0+1+0+1+0+1+",
+   "algs": [
+    "Rw2 F2 U2 Rw2 U2 F2 Rw2",
+    "Lw2 F2 U2 Lw2 U2 F2 Lw2",
+    "Lw Rw U2 F2 Rw2 F2 U2 Rw' Lw'"
+   ]
+  },
+  {
+   "key": "0+1+0+1+0-1+",
+   "algs": [
+    "Rw' U2 Rw U2 Rw' F2 Rw2 U2 Rw U2 Rw U2 F2 Rw2",
+    "Rw F2 Rw' F2 Rw' F2 Rw2 U2 Rw F2 Rw' F2 U2 Rw2",
+    "Rw B2 Rw' U2 Rw U2 Rw' F2 Lw B2 Lw B2 Lw'"
+   ]
+  },
+  {
+   "key": "0+0+0+1+1-1+",
+   "algs": [
+    "Rw2 U2 Rw U2 Rw' U2 F2 Rw2 F2 Rw' U2 Lw F2 Lw'",
+    "Rw2 U2 F2 Rw' F2 Rw F2 Rw2 U2 Lw' U2 Lw F2 Rw'",
+    "Rw' F2 Rw U2 Lw' F2 Lw2 F2 U2 Lw' U2 Lw U2 Lw2"
+   ]
+  },
+  {
+   "key": "0+0+1+1-1-0-",
+   "algs": [
+    "Lw' U2 Lw' U2 F2 Lw' F2 Rw U2 Rw' U2 Lw2",
+    "Lw2 U2 Rw U2 Rw' F2 Lw F2 U2 Lw U2 Lw",
+    "Lw2 Rw' F2 Lw F2 U2 Lw U2 Lw' U2 Rw U2 Lw2"
+   ]
+  },
+  {
+   "key": "0+1+1+0+0+1+",
+   "algs": [
+    "Rw2 F2 U2 Rw' U2 Rw2 F2 Rw U2 Rw2 U2 F2 Rw",
+    "Lw2 F2 U2 Rw U2 Rw2 F2 Rw U2 Lw2 U2 F2 Lw'",
+    "Rw2 U2 Rw F2 Lw2 U2 Rw U2 F2 Rw2 U2 B2 Rw'"
+   ]
+  },
+  {
+   "key": "0+0+1+0+1+1+",
+   "algs": [
+    "Rw2 U2 Rw U2 F2 Rw2 F2 Rw' F2 U2 Rw2 U2 Rw'",
+    "Rw2 F2 U2 Rw U2 Rw2 F2 Rw U2 Rw2 U2 F2 Rw",
+    "Rw2 F2 U2 Lw' U2 Lw2 F2 Lw' U2 Rw2 U2 F2 Rw"
+   ]
+  },
+  {
+   "key": "0+0-1+0+1-1+",
+   "algs": [
+    "Rw U2 Rw' U2 B2 Rw F2 Rw F2 Rw F2 Rw2",
+    "Lw2 U2 Rw F2 B2 Rw Lw2 F2 B2 Rw U2 Lw2",
+    "Lw2 U2 Rw B2 F2 Rw Lw2 F2 B2 Rw U2 Lw2"
+   ]
+  },
+  {
+   "key": "0+1+1-0+0-1-",
+   "algs": [
+    "Rw U2 Rw2 U2 Rw' U2 Rw U2 Rw' U2 Rw2 U2 Rw",
+    "Lw' U2 Lw U2 B2 Lw' F2 Lw' F2 Lw' F2 Lw2",
+    "Rw' U2 Rw U2 F2 Rw' B2 Rw' B2 Rw' B2 Rw2"
+   ]
+  },
+  {
+   "key": "0+0-1+1-1+0-",
+   "algs": [
+    "Rw U2 Rw' U2 Rw2 F2 Rw U2 Rw' U2 Rw' U2 F2 Rw2",
+    "Rw U2 Rw' F2 Rw2 F2 U2 Rw' U2 Rw' U2 Rw F2 Rw2",
+    "Rw U2 Rw U2 F2 Rw F2 Rw B2 Lw2 B2 Rw' U2 Rw2"
+   ]
+  },
+  {
+   "key": "0+1+0+1-0-1-",
+   "algs": [
+    "F2 Rw U2 Rw Lw2 U2 F2 U2 Rw2 Lw' F2 Lw'",
+    "F2 Rw U2 Lw2 Rw U2 F2 U2 Rw2 Lw' F2 Lw'",
+    "F2 Rw' F2 Rw' Lw2 U2 F2 U2 Rw2 Lw U2 Lw"
+   ]
+  }
+ ],
+ "f2l": [
+  {
+   "key": "F2L 17|FL",
+   "algs": [
+    "F U2 F' U' F U F'"
+   ]
+  },
+  {
+   "key": "F2L 25|BR",
+   "algs": [
+    "R U2 F R' F' U2 R'"
+   ]
+  },
+  {
+   "key": "F2L 26|BL",
+   "algs": [
+    "L' U2 F' L F U2 L"
+   ]
+  },
+  {
+   "key": "F2L 35|BL",
+   "algs": [
+    "U' L F' L F L' U L'"
+   ]
+  }
+ ]
+}
