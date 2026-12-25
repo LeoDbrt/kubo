@@ -1,9 +1,10 @@
 import {
-  AmbientLight, BoxGeometry, Color, DirectionalLight, Group, InstancedMesh, Matrix4, MeshLambertMaterial, PerspectiveCamera,
-  Quaternion, Scene, Shape, ShapeGeometry, Vector3, WebGLRenderer,
+  AmbientLight, BoxGeometry, Color, DirectionalLight, Euler, Group, InstancedMesh, Matrix4, MeshLambertMaterial, PerspectiveCamera,
+  Quaternion, Raycaster, Scene, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { applyMoves, solved, stickerPos, type State } from '../cube/cube.ts';
 import type { Move } from '../cube/moves.ts';
+import { stickerAt } from './swipe.ts';
 
 const AXES = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
 export const HOME_VIEW = { yaw: -0.62, pitch: 0.52 };
@@ -142,6 +143,16 @@ export class Cube3D {
 
   commit(move: Move) {
     this.setState(applyMoves(this.state, [move], this.n));
+  }
+
+  /** Numéro de la case sous ce point de l'écran, ou null à côté du cube. */
+  hit(clientX: number, clientY: number): number | null {
+    const box = this.canvas.getBoundingClientRect(), ray = new Raycaster();
+    if (!box.width || !box.height) return null;
+    this.camera.updateMatrixWorld();
+    ray.setFromCamera(new Vector2(((clientX - box.left) / box.width) * 2 - 1, 1 - ((clientY - box.top) / box.height) * 2), this.camera);
+    ray.ray.applyMatrix4(new Matrix4().makeRotationFromEuler(new Euler(this.pitch, this.yaw, 0, 'XYZ')).invert());
+    return stickerAt(ray.ray, this.n);
   }
 
   orbit(dx: number, dy: number) {
