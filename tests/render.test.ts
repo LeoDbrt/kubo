@@ -3,6 +3,9 @@ import { expect, test } from 'vitest';
 import { applyMoves, identity, stickerPos } from '../src/cube/cube.ts';
 import { parseMove } from '../src/cube/moves.ts';
 import { stickerMatrix, turnMatrix } from '../src/render/cube3d.ts';
+import { wcaColors } from '../src/render/colors.ts';
+import { ARROW } from '../src/render/diagram.tsx';
+import { DEFAULT_PALETTE } from '../src/store/store.ts';
 import { inspectionPenalty } from '../src/ui/TimerPad.tsx';
 import { youtubeId } from '../src/ui/Videos.tsx';
 
@@ -19,6 +22,14 @@ test.each([2, 3, 4, 5, 6, 7])('la 3D arrive où le moteur le dit, %i×%i', (n) =
       expect(at(v), `${name}${mod} autocollant ${from}`).toBe(home[i]);
     }
   }
+});
+
+test('la flèche d’un mouvement se voit sur les six couleurs, blanc compris', () => {
+  const light = (hex: string) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, k) => a + v * [0.2126, 0.7152, 0.0722][k], 0);
+  const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const c of wcaColors(DEFAULT_PALETTE)) expect(contrast(ARROW.body, c), c).toBeGreaterThan(3);
+  // Le liseré détache la flèche du plastique noir et des cases grises.
+  expect(contrast(ARROW.body, ARROW.edge)).toBeGreaterThan(12);
 });
 
 test('pénalités d’inspection aux limites', () => {

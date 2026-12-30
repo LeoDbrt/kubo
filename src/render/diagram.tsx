@@ -186,6 +186,9 @@ export function Net({ state, n, colors, onTap, active, marks = [] }: { state: Ar
   );
 }
 
+/** Couleurs de la flèche d'un mouvement : le corps, et le liseré qui l'entoure. */
+export const ARROW = { body: '#111111', edge: '#ffffff' };
+
 /** Icône d'un mouvement : la couche qui bouge est colorée, une flèche donne le sens. */
 export function MoveIcon({ move, n, colors }: { move: Move; n: number; colors: string[] }) {
   const lit = (i: number) => {
@@ -210,8 +213,12 @@ export function MoveIcon({ move, n, colors }: { move: Move; n: number; colors: s
   return (
     <svg viewBox="0 0 100 100" class="move-icon" aria-hidden="true">
       <Iso n={n} paint={(i) => (lit(i) ? Math.floor(i / (n * n)) : -1)} colors={colors} />
-      <path d={`M${x1} ${y1}L${x2 - ux * 6} ${y2 - uy * 6}`} class="arrow-line" />
-      <path d={head(x2, y2) + (move.turns === 2 ? head(x2 - ux * 9, y2 - uy * 9) : '')} class="arrow-head" />
+      {([[ARROW.edge, 4.4], [ARROW.body, 0]] as const).map(([color, more]) => (
+        <g key={color} fill={color} stroke={color} stroke-linejoin="round" stroke-linecap="round">
+          <path d={`M${x1} ${y1}L${x2 - ux * 6} ${y2 - uy * 6}`} stroke-width={5 + more} />
+          <path d={head(x2, y2) + (move.turns === 2 ? head(x2 - ux * 9, y2 - uy * 9) : '')} stroke-width={more} />
+        </g>
+      ))}
     </svg>
   );
 }

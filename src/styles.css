@@ -181,7 +181,8 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
 @keyframes up { from { transform: translateY(60px); opacity: 0; } }
 
 /* Mouvements */
-.moves-stage { position: sticky; top: calc(56px + var(--safe-t)); z-index: 4; margin: 0 -16px; padding: 0 16px 8px; background: var(--bg); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+/* Glisse de 4 px sous la barre du titre : bord à bord, Safari laisse voir un filet de la page entre les deux. */
+.moves-stage { position: sticky; top: calc(52px + var(--safe-t)); z-index: 4; margin: 0 -16px; padding: 4px 16px 8px; background: var(--bg); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
 .moves-stage .cube-view { height: min(180px, 25dvh); }
 .moves-now { display: grid; gap: 2px; justify-items: start; align-content: center; padding-left: 8px; }
 .moves-now strong { font: 700 34px/1.1 var(--mono); }
@@ -199,9 +200,6 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
 .move-cards button[aria-pressed='true'] { border-color: var(--mark); }
 .move-cards strong { font: 700 19px/1 var(--mono); }
 .move-icon { width: 100%; max-width: 88px; }
-.move-icon .arrow-line { stroke: #fff; stroke-width: 6; stroke-linecap: round; paint-order: stroke; }
-.move-icon .arrow-head { fill: #fff; }
-.move-icon .arrow-line, .move-icon .arrow-head { filter: drop-shadow(0 0 1.2px #000) drop-shadow(0 0 1.2px #000); }
 
 /* Chrono */
 .page.flush { padding-bottom: calc(var(--tabs) + var(--safe-b) + 16px); }
