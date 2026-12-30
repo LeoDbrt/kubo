@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { applyAlg, solved } from '../cube/cube.ts';
+import { applyAlg, solved, type State } from '../cube/cube.ts';
 import type { Slot } from '../cube/goals.ts';
 import { scrambleCase, scrambleCube } from '../cube/scramble.ts';
 import { caseById, SETS } from '../data/library.ts';
@@ -9,10 +9,15 @@ import { CaseDiagram, Net } from '../render/diagram.tsx';
 import { countLearned, STATUS_LABEL, setStatus, useChosen } from '../store/algs.ts';
 import { ao, final, format, parseTime, type Solve } from '../store/stats.ts';
 import { get, newId, setSettings, update, useStore } from '../store/store.ts';
+import { caseDone, left, undo } from '../smart/follow.ts';
+import { useLink } from '../smart/link.ts';
+import { useGuide } from '../smart/useGuide.ts';
 import { Icon } from './icons.tsx';
 import { Page, plural, Segmented, Sheet, go } from './kit.tsx';
+import { LiveCube } from './LiveCube.tsx';
 import { SLOT_NAMES } from './SetPage.tsx';
-import { TimerPad, type Result } from './TimerPad.tsx';
+import { SmartButton } from './SmartSheet.tsx';
+import { TimerPad, type Remote, type Result } from './TimerPad.tsx';
 
 const addSolve = (s: Omit<Solve, 'id' | 'd'>) => update((d) => ({ solves: [...d.solves, { ...s, id: newId(), d: Date.now() }] }));
 const patchSolve = (id: string, p: Solve['p']) => update((d) => ({ solves: d.solves.map((s) => (s.id === id ? { ...s, p } : s)) }));
@@ -20,7 +25,7 @@ const patchSolve = (id: string, p: Solve['p']) => update((d) => ({ solves: d.sol
 export function TimerPage({ mode }: { mode: string }) {
   const cases = mode === 'cases';
   return (
-    <Page title="Chrono" flush actions={<TimerOptions />}>
+    <Page title="Chrono" flush actions={<><SmartButton /><TimerOptions /></>}>
       <div class="timer-mode"><Segmented label="Mode" value={cases ? 'cases' : 'cube'} onChange={(v) => go(v === 'cases' ? 'timer/cases' : 'timer', true)} options={[['cube', 'Cube entier'], ['cases', 'Cas par cas']]} /></div>
       {cases ? <CaseTimer /> : <CubeTimer />}
     </Page>
@@ -65,15 +70,19 @@ function useQueue<T>(make: () => Promise<T>, deps: unknown[]) {
 function CubeTimer() {
   const n = useStore((d) => d.settings.timerCube), palette = useStore((d) => d.settings.palette);
   const q = useQueue(() => scrambleCube(n), [n]);
-  const colors = wcaColors(palette);
+  const colors = wcaColors(palette), live = useLink().status === 'on' && n === 3;
   const state = useMemo(() => (q.item ? applyAlg(solved(n), q.item, n) : null), [q.item, n]);
   return (
     <Timer k={`cube:${n}`} ready={!!q.item} scramble={q.item} error={q.error} onRetry={q.retry} next={q.next} prev={q.prev} long={n > 4}
       top={<select class="chip" value={n} aria-label="Cube" onChange={(e) => setSettings({ timerCube: Number(e.currentTarget.value) })}>{[2, 3, 4, 5, 6, 7].map((k) => <option key={k} value={k}>{k}×{k}</option>)}</select>}
-      note="Blanc en haut, vert devant"
-      foot={state && <Net state={state} n={n} colors={colors} />} />
+      note="Blanc en haut, vert devant" cube={n === 3 ? CUBE_GOAL : undefined}
+      foot={live ? <div class="timer-live"><LiveCube /></div> : state && <Net state={state} n={n} colors={colors} />} />
   );
 }
+
+/** Ce que le cube connecté doit atteindre pour arrêter le chrono. */
+type CubeGoal = { cases: boolean; done: (state: State) => boolean };
+const CUBE_GOAL: CubeGoal = { cases: false, done: (s) => caseDone('ll', s) };
 
 type Task = { set: AlgSet; c: Case; alg: Alg; scramble: string };
 function CaseTimer() {
@@ -99,6 +108,7 @@ function CaseTimer() {
     return { set, c, alg, scramble: await scrambleCase(set, alg) };
   }, [cfg.groups, cfg.filter, cfg.slots, has]);
   const t = q.item;
+  const goal = useMemo((): CubeGoal | undefined => (t?.set.n === 3 ? { cases: true, done: (s) => caseDone(t.set.goal, s) } : undefined), [t]);
 
   const chooser = <button class="chip" onClick={() => setChoosing(true)}><Icon name="filter" />{cfg.groups.length ? plural(pool.length, 'cas', 'cas') : 'Choisir les cas'}</button>;
   return <>
@@ -110,7 +120,7 @@ function CaseTimer() {
       </div>
     ) : (
       <Timer k={t?.c.id ?? ''} ready={!!t} scramble={t?.scramble} error={q.error} onRetry={q.retry} next={q.next} prev={q.prev} long={(t?.set.n ?? 3) > 3}
-        top={chooser} note="Jaune en haut, bleu devant"
+        top={chooser} note="Jaune en haut, bleu devant" cube={goal}
         foot={t && (
           <div class="hint-box">
             {cfg.hint ? <>
@@ -129,9 +139,9 @@ function CaseTimer() {
   </>;
 }
 
-function Timer({ k, ready, scramble, error, onRetry, next, prev, top, foot, note, long }: {
+function Timer({ k, ready, scramble, error, onRetry, next, prev, top, foot, note, long, cube }: {
   k: string; ready: boolean; scramble?: string; error: boolean; onRetry: () => void; next: () => void; prev?: () => void;
-  top: preact.ComponentChildren; foot: preact.ComponentChildren; note: string; long?: boolean;
+  top: preact.ComponentChildren; foot: preact.ComponentChildren; note: string; long?: boolean; cube?: CubeGoal;
 }) {
   const { inspection, hideTime } = useStore((d) => d.settings), all = useStore((d) => d.solves);
   const [lastId, setLastId] = useState<string | null>(null);
@@ -146,6 +156,7 @@ function Timer({ k, ready, scramble, error, onRetry, next, prev, top, foot, note
     setLastId(get().solves.at(-1)!.id);
     next();
   };
+  const remote = useRef<Remote | null>(null), guide = useGuide(scramble, cube, remote), t = guide.track;
   const penalty = (p: 2 | -1) => last && patchSolve(last.id, last.p === p ? 0 : p);
   return (
     <div class="timer">
@@ -156,16 +167,20 @@ function Timer({ k, ready, scramble, error, onRetry, next, prev, top, foot, note
           <button class="icon-btn ghost" aria-label="Mélange suivant" disabled={!ready} onClick={next}><Icon name="next" /></button>
         </div>
         {error && !scramble ? <button class="btn" onClick={onRetry}>Le mélange n’a pas pu être créé. Réessayer</button>
+          : guide.on && scramble ? <>
+            <p class="alg guide">{t ? t.steps.map((m, i) => <span key={i} class={i < t.at ? 'done' : i === t.at ? (t.wrong ? 'now off' : 'now') : ''}>{i === t.at ? left(t) || m : m}</span>) : <span class="muted">…</span>}</p>
+            <p class={`guide-say ${t?.wrong ? 'ko' : guide.ready ? 'ok' : ''}`} role="status">{!t ? 'Pose le cube un instant : Kubo calcule la suite.' : t.wrong ? <>Erreur. Pour revenir : <b class="alg">{undo(t)}</b></> : guide.ready ? 'Prêt. Le chrono part à ton premier mouvement.' : guide.detour ? 'Mouvements depuis la position actuelle de ton cube.' : 'Mélange ton cube, Kubo te suit.'}</p>
+          </>
           : <p class={`alg ${long ? 'long' : ''}`}>{scramble ?? <span class="muted">Préparation du mélange…</span>}</p>}
       </div>
-      <TimerPad inspection={inspection} hideTime={hideTime} ready={ready} last={last ? format(final(last)) + (last.p === 2 ? '+' : '') : '0.00'} onResult={record}>
+      <TimerPad remote={remote} cubeOn={guide.on} inspection={inspection} hideTime={hideTime} ready={ready} last={last ? format(final(last)) + (last.p === 2 ? '+' : '') : '0.00'} onResult={record}>
         {last ? (
           <div class="after">
             <button class="chip" aria-pressed={last.p === 2} onClick={() => penalty(2)}>+2</button>
             <button class="chip" aria-pressed={last.p === -1} onClick={() => penalty(-1)}>DNF</button>
             <button class="chip" aria-label="Supprimer ce temps" onClick={() => { update((d) => ({ solves: d.solves.filter((s) => s.id !== last.id) })); setLastId(null); }}><Icon name="trash" /></button>
           </div>
-        ) : <span class="pad-hint">{inspection ? 'Touche pour lancer l’inspection' : 'Maintiens, puis relâche pour partir'}</span>}
+        ) : <span class="pad-hint">{inspection ? 'Touche pour lancer l’inspection' : guide.on ? 'Ton cube lance et arrête le chrono' : 'Maintiens, puis relâche pour partir'}</span>}
       </TimerPad>
       <div class="timer-foot">
         {foot}

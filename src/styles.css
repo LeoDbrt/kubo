@@ -372,3 +372,16 @@ input[type='color']::-webkit-color-swatch-wrapper { padding: 0; } input[type='co
 .path .next a { box-shadow: inset 0 0 0 2px var(--mark); }
 .path .move-icon { width: 72px; height: 72px; flex: none; }
 .path .row-name { font-size: 17px; } .path .btn { justify-self: start; margin-top: 6px; } .path .stars { margin-top: 4px; }
+
+/* Cube connecté */
+.smart-btn { position: relative; }
+.smart-btn.on::after { content: ''; position: absolute; right: 8px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); border: 2px solid var(--bg); }
+.smart-name { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: 17px; } .smart-name .muted { font-size: 14px; }
+.smart-live { height: min(240px, 34dvh); }
+.how { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.guide { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; }
+.guide span { padding: 1px 6px; border-radius: 8px; }
+.guide .done { color: var(--ok); }
+.guide .now { background: var(--accent); color: var(--on-accent); } .guide .off { background: none; box-shadow: inset 0 0 0 2px var(--ko); color: inherit; }
+.guide-say { min-height: 22px; text-align: center; font-size: 14px; color: var(--muted); } .guide-say.ok { color: var(--ok); font-weight: 600; } .guide-say.ko { color: var(--ko); font-weight: 600; } .guide-say .alg { font-size: 16px; }
+.timer-live { height: min(150px, 14dvh); width: 100%; }

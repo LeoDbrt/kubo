@@ -6,12 +6,13 @@ import { useStore } from '../store/store.ts';
 import { Icon } from './icons.tsx';
 import { Page } from './kit.tsx';
 import { Stars } from './LessonPage.tsx';
+import { SmartButton } from './SmartSheet.tsx';
 
 /** Le parcours : huit leçons à la suite, toutes ouvertes. */
 export function LearnPage() {
   const stars = useStore((d) => d.learn.stars), colors = wcaColors(useStore((d) => d.settings.palette)), next = nextLesson(stars);
   return (
-    <Page title="Apprendre" back="moves">
+    <Page title="Apprendre" back="moves" actions={<SmartButton />}>
       <p class="about">Des petites leçons pour savoir dans quel sens tourne chaque mouvement. Commence où tu veux.</p>
       {Object.keys(stars).length > 0 && <a class="btn wide" href="#/learn/revision"><Icon name="undo" />Réviser mes points faibles</a>}
       <ol class="path">

@@ -8,6 +8,7 @@ import { sentence } from '../learn/words.ts';
 import { wcaColors } from '../render/colors.ts';
 import type { Cube3D } from '../render/cube3d.ts';
 import { MoveIcon } from '../render/diagram.tsx';
+import { onCube, useLink } from '../smart/link.ts';
 import { get, update, useStore } from '../store/store.ts';
 import { CubeView } from './CubeView.tsx';
 import { Icon } from './icons.tsx';
@@ -100,8 +101,9 @@ function Lesson({ id }: { id: string }) {
     if (!after.queue.length) update((d) => ({ learn: finish(d.learn, lesson?.id ?? null, after) }));
     if (!ok || question.kind === 'pick') demo(move, before);
   };
-  const turn = (move: string) => {
-    if (busy.current || verdict) return;
+  const turn = (move: string, real = false) => {
+    // Au doigt, on attend la fin de l'animation. Le vrai cube, lui, n'attend pas.
+    if ((busy.current && !real) || verdict || tooSoon()) return;
     if (teaching === 'geste') { setShown(move); play(move, state.current, 220); return; }
     if (question?.kind !== 'turn') return;
     const want = question.moves[step];
@@ -113,6 +115,18 @@ function Lesson({ id }: { id: string }) {
     setStep(step + 1);
     if (step + 1 === question.moves.length) reply(true, want, move);
   };
+  // Cube connecté : ses mouvements passent un par un, même s'ils arrivent plus vite que l'affichage.
+  const live = useLink().status === 'on', inbox = useRef<string[]>([]), [, poke] = useState(0);
+  /** Il ne signale que les faces : une tranche se fait au doigt. */
+  const byCube = live && (teaching === 'geste' || (question?.kind === 'turn' && question.moves.every((m) => /^[RLUDFB]['2]?$/.test(m))));
+  useEffect(() => onCube((move) => { if (move) { inbox.current.push(move); poke((v) => v + 1); } }), []);
+  useEffect(() => {
+    const move = inbox.current.shift();
+    if (move === undefined) return;
+    if (byCube && !verdict) turn(move, true);
+    if (inbox.current.length) poke((v) => v + 1);
+  });
+
   const forward = () => {
     if (tooSoon()) return;
     if (teaching) return setCard(card + 1);
@@ -135,12 +149,12 @@ function Lesson({ id }: { id: string }) {
       </header>
       <h1 class="ask">{title}</h1>
       <div class={`lesson-stage ${active ? 'active' : ''} ${question?.kind === 'pick' ? 'short' : question?.kind === 'turn' || teaching === 'geste' ? 'tall' : ''}`}>
-        <CubeView n={3} colors={colors} state={START} onReady={(c) => { cube.current = c; setReady(!!c); }} label="Cube 3D" onTurn={active ? turn : undefined} />
+        <CubeView n={3} colors={colors} state={START} onReady={(c) => { cube.current = c; setReady(!!c); }} label="Cube 3D" onTurn={active ? (m) => turn(m) : undefined} />
       </div>
       {ready === false && <p class="verdict ko">Cette leçon a besoin de la 3D, qui ne marche pas sur ce navigateur.</p>}
 
       {teaching && <div class="teach">
-        {teaching === 'geste' ? <p class="say">{shown ? <><b>{shown}</b> {sentence(shown)}</> : 'Glisse ton doigt sur le cube pour tourner une couche.'}</p> : <>
+        {teaching === 'geste' ? <p class="say">{shown ? <><b>{shown}</b> {sentence(shown)}</> : live ? 'Tourne ton cube, ou glisse ton doigt sur celui de l’écran.' : 'Glisse ton doigt sur le cube pour tourner une couche.'}</p> : <>
           <p class="say" aria-live="polite">{shown && <><b>{shown}</b> {sentence(shown)}</>}</p>
           <div class="two">{(teaching.endsWith('2') ? [teaching.slice(0, -1), teaching] : [teaching, `${teaching}'`]).map((m) => (
             <button key={m} class="btn move-btn" aria-pressed={shown === m} onClick={() => show(m)}>{m}</button>
@@ -163,7 +177,7 @@ function Lesson({ id }: { id: string }) {
       ))}</div>}
       {question?.kind === 'turn' && <>
         {question.moves.length > 1 && <p class="steps" aria-label={`${step} faits sur ${question.moves.length}`}>{question.moves.map((m, i) => <span key={i} class={i < step ? 'done' : i === step ? 'now' : ''}>{m}</span>)}</p>}
-        <p class="hint centre" role="status">{shown && !verdict ? <>Tu as tourné une autre couche (<b>{shown}</b>). Réessaie, ça ne compte pas.</> : 'Glisse ton doigt sur la couche à tourner.'}</p>
+        <p class="hint centre" role="status">{shown && !verdict ? <>Tu as tourné une autre couche (<b>{shown}</b>). Réessaie, ça ne compte pas.</> : byCube ? 'Tourne ton cube : blanc en haut, vert devant.' : live ? 'Au doigt : ton cube connecté ne voit pas les tranches.' : 'Glisse ton doigt sur la couche à tourner.'}</p>
       </>}
 
       {verdict && <div class={`feedback ${verdict.ok ? 'ok' : 'ko'}`}>
