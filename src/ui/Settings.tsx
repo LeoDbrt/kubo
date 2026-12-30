@@ -5,6 +5,7 @@ import { caseColors } from '../render/colors.ts';
 import { CaseDiagram } from '../render/diagram.tsx';
 import { DEFAULT_PALETTE, exportBackup, importBackup, resetAll, setSettings, storageFailed, useStore, type Palette } from '../store/store.ts';
 import license from '../../data/sources/LICENSE?raw';
+import smartLicense from '../../vendor/smartcube-LICENSE.txt?raw';
 import { Confirm, Page, plural, Segmented, Sheet } from './kit.tsx';
 
 const NAMES: [keyof Palette, string][] = [['white', 'Blanc'], ['yellow', 'Jaune'], ['red', 'Rouge'], ['orange', 'Orange'], ['green', 'Vert'], ['blue', 'Bleu']];
@@ -78,7 +79,9 @@ export function SettingsPage() {
         <Sheet title="Crédits" onClose={() => setCredits(false)}>
           <p>Une grande partie des algorithmes vient du projet libre cubingapp de Spencer Chubb. Les autres ont été calculés pour cette app. Les {SETS.reduce((a, x) => a + x.cases.length, 0)} cas ont tous été vérifiés par simulation.</p>
           <pre class="license">{license}</pre>
-          <p class="hint">Bibliothèques : three.js, cubejs, Preact (licence MIT).</p>
+          <p>Les cubes connectés passent par smartcube-web-bluetooth, de Pau Oliva et Andy Fedotov.</p>
+          <pre class="license">{smartLicense}</pre>
+          <p class="hint">Autres bibliothèques : three.js, cubejs, Preact, aes-js, lz-string (licence MIT), RxJS (licence Apache 2.0).</p>
         </Sheet>
       )}
     </Page>

@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
@@ -22,4 +23,6 @@ function offline(): Plugin {
   };
 }
 
-export default defineConfig({ base: './', plugins: [offline()], build: { chunkSizeWarningLimit: 900 } });
+export default defineConfig({ base: './', plugins: [offline()], build: { chunkSizeWarningLimit: 900 },
+  // Lue comme dans l'app : Node seul n'accepte pas sa façon d'importer aes-js.
+  test: { server: { deps: { inline: ['smartcube-web-bluetooth'] } } } });

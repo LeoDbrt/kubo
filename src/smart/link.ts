@@ -18,7 +18,7 @@ export type DriverLink = {
   close(): Promise<void>;
 };
 /** Ouvre la liste Bluetooth et se connecte. À appeler directement dans un appui, sinon le navigateur refuse. */
-export type Driver = (o: { askMac: (name: string) => Promise<string | null> }) => Promise<DriverLink>;
+export type Driver = (o: { askMac: (name: string) => Promise<string | null>; /** montrer tous les appareils, pas seulement les cubes reconnus */ all?: boolean }) => Promise<DriverLink>;
 
 export type Link = {
   status: 'off' | 'connecting' | 'on';
@@ -83,13 +83,13 @@ const explain = (e: unknown): string | null => {
   return 'La connexion a échoué. Ferme les autres apps qui utilisent le cube, tourne une face, puis réessaie.';
 };
 
-export async function connect(driver: Driver): Promise<void> {
+export async function connect(driver: Driver, all = false): Promise<void> {
   disconnect();
   const mine = ++session;
   set({ ...OFF, status: 'connecting' });
   let d: DriverLink;
   try {
-    d = await driver({ askMac: (name) => (mine !== session ? Promise.resolve(null) : new Promise((ok) => { answerMac = ok; set({ asking: name }); })) });
+    d = await driver({ all, askMac: (name) => (mine !== session ? Promise.resolve(null) : new Promise((ok) => { answerMac = ok; set({ asking: name }); })) });
   } catch (e) {
     if (mine === session) set({ ...OFF, error: explain(e) });
     return;
@@ -113,8 +113,8 @@ export async function connect(driver: Driver): Promise<void> {
       const state = readFacelets(e.facelets);
       if (!state) return;
       if (!link.state) return start(state);
-      // Une position envoyée avant le dernier mouvement ne vaut plus rien.
-      if (deaf || (e.serial !== undefined && serial !== undefined && e.serial !== serial) || equal(state, link.state)) return;
+      // Une position envoyée avant le dernier mouvement ne vaut plus rien. Les numéros se comparent sur 8 bits : les mouvements rattrapés n'ont que ceux-là.
+      if (deaf || (e.serial !== undefined && serial !== undefined && ((e.serial ^ serial) & 255)) || equal(state, link.state)) return;
       moved(state, null);
     });
     d.refresh().catch(() => {});

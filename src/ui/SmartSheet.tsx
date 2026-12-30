@@ -46,6 +46,7 @@ function Start({ busy, error }: { busy: boolean; error: string | null }) {
     {failed ? <button class="btn wide" onClick={load}>Le chargement a échoué. Réessayer</button>
       : busy ? <div class="two"><button class="btn primary" disabled>Connexion…</button><button class="btn" onClick={disconnect}>Annuler</button></div>
         : <button class="btn primary wide" disabled={!driver} onClick={() => void connect(driver!)}>Connecter mon cube</button>}
+    {error && !busy && driver && <button class="btn wide" onClick={() => void connect(driver, true)}>Mon cube n’est pas dans la liste</button>}
   </>;
 }
 
