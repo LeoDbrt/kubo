@@ -39,13 +39,16 @@ export function useGuide(scramble: string | undefined, goal: Goal | undefined, r
     void plan();
     const stop = onCube((move, state) => {
       const held = heldState(state, goal.cases), pad = remote.current, t = now.current.track;
+      // Un mélange suivi ne sert qu'à un départ : un mouvement de trop après la fin ne relance rien.
+      const spend = () => { now.current = { ...now.current, track: null }; };
       if (pad?.running()) {
+        spend();
         if (goal.done(held)) pad.finish(Date.now());
         return;
       }
       if (!move) { put(null); clearTimeout(wait); return void plan(); }
       if (!t) return later();
-      if (complete(t)) return pad?.begin(Date.now());
+      if (complete(t)) { spend(); return pad?.begin(Date.now()); }
       const next = follow(t, heldMove(move, goal.cases), held);
       if (tokenize(next.wrong).length > LOST) { put(null); return later(); }
       put(next);
