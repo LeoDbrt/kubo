@@ -46,7 +46,7 @@ export function StatsPage({ k }: { k: string }) {
     <Page title={label} bare back={isCube ? '' : `case/${k}`} tabs={isCube && <Entrainement on="stats" />}>
       {!solves.length ? <div class="main panel scroll pad-empty"><Kubo pose="cherche" /><p>Aucun temps enregistré.</p>{isCube && <a class="btn primary" href="#/timer">Faire un temps</a>}</div> : <div class="main scroll split" data-scroll>
         <div class="panel stay"><dl class="stats">
-          {([['Meilleur', best(solves)], ['Moyenne de 3', mo3(solves)], ['Moyenne de 5', ao(solves, 5)], ['Moyenne de 12', ao(solves, 12)], ['Moyenne', mean(solves)], ['Médiane', median(solves)], ['Écart-type', stdev(solves)]] as const)
+          {([['Meilleur', best(solves)], ['Moy. de 3', mo3(solves)], ['Moy. de 5', ao(solves, 5)], ['Moy. de 12', ao(solves, 12)], ['Moyenne', mean(solves)], ['Médiane', median(solves)], ['Écart-type', stdev(solves)]] as const)
             .map(([name, v]) => <div key={name}><dt>{name}</dt><dd>{format(v)}</dd></div>)}
           <div><dt>Temps</dt><dd>{solves.length}</dd></div>
         </dl>

@@ -40,7 +40,7 @@ export function HomePage() {
       </button>
 
       <header class="home-top">
-        <h1><img src="./icon.svg" alt="" />Kubo</h1>
+        <h1><img src="./kubo-192.png" alt="" />Kubo</h1>
         <div class="purse">
           <a href="#/stats/cube:3" aria-label={`Meilleur temps au 3×3 : ${record === null ? 'aucun' : format(record)}`}><Icon name="timer" />{record === null ? '–' : format(record)}</a>
           <a href="#/algos" aria-label={`${learned} algorithmes appris sur ${TOTAL}`}><Icon name="star" />{learned}<small>/{TOTAL}</small></a>

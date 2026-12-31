@@ -87,10 +87,10 @@ export function MovesPage() {
             <button class="btn small" onClick={() => show(current.base, current.mod)}>Revoir</button>
           </> : <span class="hint">Touche un mouvement pour le voir ici.</span>}
         </div>
-        <nav class="jump" aria-label="Familles de mouvements">
-          {list.map((f) => <button key={f.id} onClick={() => document.getElementById(`fam-${f.id}`)?.scrollIntoView({ behavior: 'smooth' })}>{f.name}</button>)}
-        </nav>
       </div>
+      <nav class="jump" aria-label="Familles de mouvements">
+        {list.map((f) => <button key={f.id} onClick={() => document.getElementById(`fam-${f.id}`)?.scrollIntoView({ behavior: 'smooth' })}>{f.name}</button>)}
+      </nav>
       <div class="moves-list panel scroll" data-scroll>
         <div class="move-head" aria-hidden="true"><span>Sens horaire</span><span>Inverse (′)</span><span>Demi-tour (2)</span></div>
         {list.map((f) => (

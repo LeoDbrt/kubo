@@ -19,8 +19,10 @@ export function LearnPage() {
         <div class="teacher">
           <Kubo pose="prof">
             <p>{!done ? 'Des petites leçons pour savoir dans quel sens tourne chaque mouvement. Commence où tu veux.' : next ? <>Déjà {plural(done, 'leçon réussie', 'leçons réussies')} sur {LESSONS.length}&nbsp;!</> : 'Bravo, tu as réussi toutes les leçons !'}</p>
-            {next && <a class="btn primary small" href={`#/learn/${next.id}`}>{done ? 'Continuer' : 'Commencer'}</a>}
-            {done > 0 && <a class="btn small" href="#/learn/revision"><Icon name="undo" />Réviser</a>}
+            <div class="answers">
+              {next && <a class="btn primary small" href={`#/learn/${next.id}`}>{done ? 'Continuer' : 'Commencer'}</a>}
+              {done > 0 && <a class="btn small" href="#/learn/revision"><Icon name="undo" />Réviser</a>}
+            </div>
           </Kubo>
         </div>
         <ol class="panel scroll path" data-scroll>

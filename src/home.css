@@ -1,5 +1,5 @@
 /* L'accueil. Tout se mesure en --u : un pas du dessin, 2000 × 920 couché ou 1000 × 2000 debout. */
-.home { --u: min(100vw / 2000, 100dvh / 920); --w: max(100vw, 100dvh * 2200 / 1012); --dock: calc(max(var(--u) * 96, 48px) + env(safe-area-inset-bottom)); --ink: #2c4a6e; --name: #1f3d61; --halo: #fff; --bar-a: #ffffff40; --bar-b: #f2f9ffeb; --pill: #ffffffb8; position: fixed; inset: 0; overflow: hidden; background: #8cc4ee; color: var(--ink); font-family: var(--round); -webkit-user-select: none; user-select: none; }
+.home { --u: min(100vw / 2000, 100dvh / 920); --w: max(100vw, 100dvh * 2200 / 1012); --sb: max(0px, env(safe-area-inset-bottom, 0px) - 8px); --dock: calc(max(var(--u) * 96, 50px) + var(--sb)); --ink: #2c4a6e; --name: #1f3d61; --halo: #fff; --bar-a: #ffffff40; --bar-b: #f2f9ffeb; --pill: #ffffffb8; position: fixed; inset: 0; overflow: hidden; background: #8cc4ee; color: var(--ink); font-family: var(--round); -webkit-user-select: none; user-select: none; }
 .home a, .home button { -webkit-touch-callout: none; }
 .home small { color: inherit; }
 .scene { position: absolute; left: 0; top: 50%; translate: 0 -50%; width: calc(var(--w) + 2px); aspect-ratio: 2200 / 1012; }
@@ -21,7 +21,8 @@
 .home-top nav a { display: grid; justify-items: center; min-width: 48px; min-height: 44px; font-size: max(11px, var(--u) * 24); font-weight: 650; color: var(--name); text-shadow: 0 0 6px var(--halo), 0 0 2px var(--halo); }
 .home-top nav .icon { width: 26px; height: 26px; filter: drop-shadow(0 0 3px var(--halo)); }
 
-.doors { position: absolute; left: 43%; top: 21.5%; width: calc(var(--u) * 660); height: calc(var(--u) * 520); display: grid; grid-template: 1fr 1fr / 5fr 8fr; gap: calc(var(--u) * 32); }
+/* Sur un écran moins allongé, le décor est plus large que l'écran : les portes se rangent à droite du cube. */
+.doors { position: absolute; left: min(max(43%, var(--w) * .35), 100vw - var(--u) * 660 - 16px); top: 21.5%; width: calc(var(--u) * 660); height: calc(var(--u) * 520); display: grid; grid-template: 1fr 1fr / 5fr 8fr; gap: calc(var(--u) * 32); }
 .door { position: relative; display: grid; align-content: end; justify-items: center; padding-bottom: calc(var(--u) * 14); color: #fff; text-align: center; border-radius: 4px calc(var(--u) * 28) 4px calc(var(--u) * 28); border-bottom: calc(var(--u) * 7) solid var(--edge); box-shadow: 0 calc(var(--u) * 14) calc(var(--u) * 34) #0f3f7a4d; transition: scale .15s; }
 .door::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--fill); }
 .door::after { content: ''; position: absolute; inset: 45% 0 0; border-radius: inherit; background: linear-gradient(transparent, var(--fade) 72%); }
@@ -36,15 +37,15 @@
 .door.big { --edge: #ffcf3f; --fade: #ef4f5c; --fill: conic-gradient(from 200deg at 50% 46%, #1257e6, #2f8bff 12%, #0f4fd8 25%, #2a7bff 40%, #0d48cd 55%, #3192ff 70%, #1257e6); grid-area: 1 / 2 / 3 / 3; padding-bottom: calc(var(--u) * 26); }
 .door.big strong { font-size: max(20px, var(--u) * 56); }
 .door.green img, .door.blue img { width: 112%; bottom: 8%; }
-.door.big img { width: 122%; bottom: 17%; animation: float 6s ease-in-out infinite; }
-.door.big .guest { width: 56%; left: 72%; bottom: 22%; animation: hop 3.2s ease-in-out infinite; transform-origin: 50% 95%; filter: drop-shadow(0 8px 8px #0b2f5c66); }
+.door.big img { width: min(122%, var(--u) * 640); bottom: 17%; animation: float 6s ease-in-out infinite; }
+.door.big .guest { width: min(56%, var(--u) * 300); left: 72%; bottom: 22%; animation: hop 3.2s ease-in-out infinite; transform-origin: 50% 95%; filter: drop-shadow(0 8px 8px #0b2f5c66); }
 
 .buddy { position: absolute; right: max(calc(var(--u) * 60), env(safe-area-inset-right)); bottom: calc(var(--dock) + 12px); display: grid; justify-items: end; gap: 6px; }
 .buddy img { width: max(118px, var(--u) * 290); animation: breathe 3.6s ease-in-out infinite; transform-origin: 50% 95%; filter: drop-shadow(0 12px 10px #1c4a7a4d); }
 .buddy span { position: relative; background: #0f62ee; color: #fff; border-radius: 10px; padding: 8px 14px; font: 500 max(12px, var(--u) * 28)/1.3 var(--round); }
 .buddy span::after { content: ''; position: absolute; right: max(34px, var(--u) * 90); bottom: -9px; border: 10px solid transparent; border-bottom: 0; border-top-color: #0f62ee; }
 
-.home-dock { position: absolute; inset: auto 0 0; height: var(--dock); padding: 0 calc(var(--u) * 330) env(safe-area-inset-bottom) calc(var(--u) * 560); display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, var(--bar-a), var(--bar-b) 35%, var(--bar-b) 80%, var(--bar-a)); }
+.home-dock { position: absolute; inset: auto 0 0; height: var(--dock); padding: 0 calc(var(--u) * 260) var(--sb); display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, var(--bar-a), var(--bar-b) 22%, var(--bar-b) 78%, var(--bar-a)); }
 .home-dock a { display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: max(13px, var(--u) * 32); font-weight: 600; white-space: nowrap; }
 .home-dock i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: #fff; background: linear-gradient(150deg, #7fe9f3, #2c8df5); box-shadow: 0 3px 8px #2c8df555; }
 .home-dock a:nth-child(2) i { background: linear-gradient(150deg, #8ff0c0, #1fae84); } .home-dock a:nth-child(4) i { background: linear-gradient(150deg, #b9b4ff, #5f6cf5); }
@@ -60,7 +61,7 @@
 
 /* Téléphone debout : le cube en haut, les portes dessous. */
 @media (orientation: portrait) {
-  .home { --u: min(100vw / 1000, 100dvh / 2000); --w: max(100vw, 50dvh); --dock: calc(64px + env(safe-area-inset-bottom)); }
+  .home { --u: min(100vw / 1000, 100dvh / 2000); --w: max(100vw, 50dvh); --dock: calc(64px + var(--sb)); }
   .scene { left: 50%; translate: -50% -50%; width: calc(var(--w) + 2px); aspect-ratio: 1 / 2; }
   .home-cube { left: 22%; top: 17.5%; width: 56%; height: 24%; }
   .device { left: 50%; bottom: calc(var(--dock) + var(--u) * 760 + 30px); }

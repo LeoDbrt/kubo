@@ -1,9 +1,11 @@
-"""La pieuvre de Kubo, sur fond transparent. Une pose par situation : cubes, joie, prof, triste, championne, chrono, cherche."""
+"""La pieuvre de Kubo, sur fond transparent. Une pose par situation : cubes, joie, prof, triste, championne, chrono, cherche.
+Pour l'icône : logo-k, logo-visage (image carrée), et logo-cube, le cube sans la pieuvre."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
 from mathutils import Matrix, Vector, Euler
 out, what, scale, samples = args[0], args[1], float(args[2]), int(args[3])
-start(int(800 * scale), int(860 * scale), samples, clear=True)
+logo = what.startswith('logo')
+start(int(800 * scale), int((800 if logo else 860) * scale), samples, clear=True)
 sky('#8fc2f5', '#f4f9ff', .6)
 ink, shine, pearl = mat('oeil', '#141b33', .08, coat=1), mat('eclat', '#ffffff', .1, emit=1.3), mat('perle', '#ffffff', .18, coat=.8)
 COL = {'U': '#f6f8fb', 'D': '#ffd21a', 'F': '#17b45a', 'B': '#1f6fe8', 'R': '#ea2f3c', 'L': '#ff8a1c'}
@@ -52,9 +54,12 @@ def cheeks(o, x, z, r, color):
     m = mat('joue', color, .5)
     for s in (-1, 1): p, n = front(o, s * x, z); ball(p, (r, r * .22, r * .62), m, n.to_track_quat('-Y', 'Z').to_euler())
 
-def cube(at, size, rot, turn=0):
+K = [1, 0, 1, 1, 1, 0, 1, 0, 1]
+def cube(at, size, rot, turn=0, k=False):
+    """Un cube mélangé ; `k` : la face avant porte un K doré, comme sur le premier logo."""
     base = Matrix.Translation(at) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Scale(size / 3, 4)
-    ms, core = {k: mat('f' + k, v, .2, coat=.8) for k, v in COL.items()}, mat('coeur', '#10131c', .4)
+    ms, core = {c: mat('f' + c, v, .2, coat=.8) for c, v in COL.items()}, mat('coeur', '#0d2f7a' if k else '#10131c', .4)
+    ms['on'], ms['off'], ms['side'] = mat('k', '#ffc400', .3, emit=.28, coat=.6), mat('k0', '#1746b8', .3, coat=.6), mat('k1', '#f4f9ff', .16, coat=1)
     r = np.random.default_rng(7)
     for x in (-1, 0, 1):
         for y in (-1, 0, 1):
@@ -63,8 +68,12 @@ def cube(at, size, rot, turn=0):
                 box('c', (0, 0, 0), (.97, .97, .97), core, .1).matrix_world = g
                 for n in ((0, 0, 1), (0, 0, -1), (0, -1, 0), (0, 1, 0), (1, 0, 0), (-1, 0, 0)):
                     if sum(a * b for a, b in zip((x, y, z), n)) != 1: continue
-                    box('s', (0, 0, 0), tuple(.12 if v else .88 for v in n), ms['UDFBRL'[r.integers(6)]], .055).matrix_world = g @ Matrix.Translation([v * .47 for v in n])
+                    box('s', (0, 0, 0), tuple(.12 if v else .88 for v in n), ms[('on' if K[(1 - z) * 3 + x + 1] else 'off') if n[1] == -1 else 'side'] if k else ms['UDFBRL'[r.integers(6)]], .055).matrix_world = g @ Matrix.Translation([v * .47 for v in n])
 
+if what == 'logo-cube':
+    cube((0, 0, 0), 2, (0, 0, math.radians(38)), k=True)
+    camera((0, -12, 7.2), (0, 0, -.06), 17.5); light('SUN', (-6, -14, 14), (0, 0, 0), 2, .2, '#fff3dc'); light('AREA', (-6, -4, 5), (0, 0, 0), 300, 4); light('AREA', (6, -3, 3), (0, 0, 0), 260, 4, '#bfe2ff')
+    render(out); sys.exit()
 skin, spot = mat('peau', '#8a6bff', .28, coat=.7), mat('taches', '#c9b8ff', .35, coat=.5)
 gold, white, dark, red = mat('or', '#ffc21f', .2, metal=.5, coat=.7), mat('blanc', '#f4f8fd', .22, coat=.6), mat('nuit', '#1d2a55', .3, coat=.6), mat('bouche', '#7a1f4d', .4)
 # Les deux bras de devant : (gauche, droite), points donnés pour la droite puis retournés.
@@ -73,7 +82,8 @@ HIGH = [(.5, -.25, .95), (1.1, -.45, 1.1), (1.38, -.5, 1.75), (1.2, -.5, 2.4)]
 DOWN = [(.5, -.25, .95), (.95, -.55, .8), (1.1, -.75, .42), (.92, -.9, .2)]
 HIP = [(.5, -.25, .95), (1.1, -.45, 1.12), (1.2, -.62, .8), (.78, -.78, .72)]
 HOLD = [(.5, -.25, .95), (1.02, -.6, .92), (1.22, -.85, 1.15), (1.16, -.95, 1.42)]
-left, right = {'cubes': (UP, UP), 'joie': (HIGH, HIGH), 'prof': (HIP, UP), 'triste': (DOWN, DOWN), 'championne': (HIP, HIGH), 'chrono': (HIGH, HOLD), 'cherche': (HIP, HOLD)}[what]
+HUG = [(.5, -.25, .95), (1.18, -.55, .95), (1.2, -1.3, .85), (.66, -1.85, .76)]
+left, right = {'logo-k': (HUG, HUG), 'logo-visage': (HIGH, HIGH), 'cubes': (UP, UP), 'joie': (HIGH, HIGH), 'prof': (HIP, UP), 'triste': (DOWN, DOWN), 'championne': (HIP, HIGH), 'chrono': (HIGH, HOLD), 'cherche': (HIP, HOLD)}[what]
 arms = []
 for i in range(8):
     a = math.pi * (i + .5) / 4 - math.pi / 2; x, y = math.cos(a), math.sin(a)
@@ -93,7 +103,7 @@ def laugh(z, w, h):
 def ring(at, r, thick, m, rot=(0, 0, 0)):
     o = lathe('anneau', curve([(r - thick, 0), (r, thick), (r + thick, 0), (r, -thick), (r - thick, 0)]), [m]); o.matrix_world = Matrix.Translation(at) @ Euler(rot).to_matrix().to_4x4(); return o
 
-if what in ('joie', 'championne'):
+if what in ('joie', 'championne', 'logo-visage'):
     for s in (-1, 1): arc(s * .36, 1.62, .17, .2)
     laugh(1.3, .19, .14)
 else:
@@ -103,6 +113,7 @@ else:
         for s in (-1, 1): tube('sourcil', [tuple(front(body, s * x, z, .03)[0]) for x, z in ((.18, 2.14), (.36, 2.07), (.52, 1.97))], .032, ink)
         p, n = front(body, .52, 1.37); ball(p + n * .03, (.07, .05, .1), mat('larme', '#7fd6ff', .05, coat=1))
     else: smile(body, .2, 1.36, .1, .026)
+if what == 'logo-k': cube((0, -1.5, .72), 1.05, (0, 0, 0), k=True)
 if what == 'cubes':
     cube((-1.18, -.66, 2.12), .56, (.3, .2, .5), .4); cube((1.2, -.66, 2.12), .56, (.2, -.3, .2), 0); cube((0, -1.35, .42), .56, (0, 0, .7), .3)
 if what == 'prof':
@@ -137,7 +148,10 @@ turn, look, dist = .0, 1.42 if what in ('cubes', 'triste', 'cherche', 'chrono') 
 
 # On tourne la caméra et la lumière plutôt que le personnage.
 def around(x, y, z): return (x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn), z)
-camera(around(0, -dist, 2.5), (0.12, 0, look), 19.5)
+if logo:
+    look, fov = {'logo-k': (1.15, 19.3), 'logo-visage': (1.62, 15.5)}[what]
+    camera((0, -dist, 2.9), (0, 0, look), fov)
+else: camera(around(0, -dist, 2.5), (0.12, 0, look), 19.5)
 light('SUN', around(-9, -14, 18), (0, 0, 1), 1.7, .2, '#fff3dc')
 light('AREA', around(-4, -5, 5), (0, 0, 1.5), 170, 4, '#ffffff'); light('AREA', around(5, 4, 5), (0, 0, 1.5), 420, 3, '#9fd6ff')
 render(out)
