@@ -1,0 +1,104 @@
+diff --git a/package.json b/package.json
+index c40175e..be822ba 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "smartcube-web-bluetooth",
+-  "version": "4.1.0",
++  "version": "4.1.0-kubo.1",
+   "description": "Library for interaction with Smart Cubes (GAN, Giiker, GoCube, MoYu, QiYi) and GAN Smart Timers using Web Bluetooth API",
+   "private": false,
+   "types": "./dist/types/index.d.ts",
+diff --git a/src/smartcube/attachment/address-hints.ts b/src/smartcube/attachment/address-hints.ts
+index 8d83c55..71a5ff9 100644
+--- a/src/smartcube/attachment/address-hints.ts
++++ b/src/smartcube/attachment/address-hints.ts
+@@ -35,10 +35,24 @@ export function removeCachedMacForDevice(device: BluetoothDevice): void {
+     }
+ }
+ 
++/** Bluefy (iOS) hands over the raw bytes, little-endian company id first, instead of a Map. */
++function toManufacturerMap(mf: unknown): unknown {
++    if (!ArrayBuffer.isView(mf)) {
++        return mf;
++    }
++    const map = new Map<number, DataView>();
++    if (mf.byteLength > 2) {
++        const raw = new DataView(mf.buffer, mf.byteOffset, mf.byteLength);
++        map.set(raw.getUint16(0, true), new DataView(mf.buffer, mf.byteOffset + 2, mf.byteLength - 2));
++    }
++    return map;
++}
++
+ function mergeManufacturerDataInto(
+     acc: Map<number, DataView>,
+-    mf: BluetoothManufacturerData | null | undefined
++    data: BluetoothManufacturerData | null | undefined
+ ): void {
++    const mf = toManufacturerMap(data) as BluetoothManufacturerData | null | undefined;
+     if (!mf || typeof mf.keys !== 'function') {
+         return;
+     }
+@@ -117,8 +131,29 @@ export async function waitForManufacturerData(
+     });
+ }
+ 
++/** Unknown company id: accept only an address that ends like the device name (e.g. GANi4_A26E -> xx:xx:xx:xx:A2:6E). */
++function macMatchingName(mf: BluetoothManufacturerData | DataView, deviceName?: string): string | null {
++    const suffix = /_([0-9a-f]{4})$/i.exec(deviceName?.trim() ?? '')?.[1]?.toUpperCase();
++    if (!suffix || typeof (mf as BluetoothManufacturerData).keys !== 'function') {
++        return null;
++    }
++    const map = mf as BluetoothManufacturerData;
++    for (const id of map.keys()) {
++        const data = map.get(id)!;
++        for (let at = 0; at + 6 <= data.byteLength; at++) {
++            const mac = [5, 4, 3, 2, 1, 0].map((i) =>
++                data.getUint8(at + i).toString(16).toUpperCase().padStart(2, '0')
++            );
++            if (mac[4]! + mac[5]! === suffix) {
++                return mac.join(':');
++            }
++        }
++    }
++    return null;
++}
++
+ /** GAN-style MAC from manufacturer data (last 6 bytes, reversed order in payload). */
+-export function macFromGanManufacturerData(mf: BluetoothManufacturerData | DataView): string | null {
++export function macFromGanManufacturerData(mf: BluetoothManufacturerData | DataView, deviceName?: string): string | null {
+     function getBytes(manufacturerData: BluetoothManufacturerData | DataView): DataView | undefined {
+         if (manufacturerData instanceof DataView) {
+             return new DataView(manufacturerData.buffer.slice(2, 11));
+@@ -132,7 +167,7 @@ export function macFromGanManufacturerData(mf: BluetoothManufacturerData | DataV
+     }
+     const dataView = getBytes(mf);
+     if (!dataView || dataView.byteLength < 6) {
+-        return null;
++        return macMatchingName(mf, deviceName);
+     }
+     const mac: string[] = [];
+     for (let i = 1; i <= 6; i++) {
+diff --git a/src/smartcube/protocols/gan.ts b/src/smartcube/protocols/gan.ts
+index 72c33d4..d244698 100644
+--- a/src/smartcube/protocols/gan.ts
++++ b/src/smartcube/protocols/gan.ts
+@@ -193,7 +193,7 @@ async function connectGanDevice(
+ 
+     let mac: string | null = null;
+     if (context?.advertisementManufacturerData) {
+-        mac = macFromGanManufacturerData(context.advertisementManufacturerData);
++        mac = macFromGanManufacturerData(context.advertisementManufacturerData, device.name);
+     }
+     mac = mac || getCachedMacForDevice(device);
+     if (!mac && macProvider) {
+@@ -205,7 +205,7 @@ async function connectGanDevice(
+     if (!mac) {
+         const mf = await waitForManufacturerData(device, 5000);
+         if (mf) {
+-            mac = macFromGanManufacturerData(mf);
++            mac = macFromGanManufacturerData(mf, device.name);
+         }
+     }
+     if (!mac && macProvider) {

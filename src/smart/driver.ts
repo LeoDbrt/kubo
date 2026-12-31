@@ -9,6 +9,8 @@ export async function loadDriver(): Promise<Driver> {
   return async ({ askMac, all }) => {
     const cube = await connectSmartCube({
       deviceSelection: all ? 'any' : 'filtered',
+      // Laisse 8 s au cube, au lieu de 2,5 s, pour donner son adresse : une fois connecté, il ne la dit plus.
+      enableAddressSearch: true,
       // Premier appel : la bibliothèque peut encore trouver l'adresse seule. On ne la demande qu'en dernier recours.
       macAddressProvider: (device, last) => (last ? askMac(device.name ?? '') : Promise.resolve(null)),
     });

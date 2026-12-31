@@ -14,7 +14,7 @@
   "dependencies": {
     "cubejs": "^1.3.2",
     "preact": "^11.3.0",
-    "smartcube-web-bluetooth": "file:vendor/smartcube-web-bluetooth-4.1.0.tgz",
+    "smartcube-web-bluetooth": "file:vendor/smartcube-web-bluetooth-4.1.0-kubo.1.tgz",
     "three": "^0.188.0"
   },
   "devDependencies": {

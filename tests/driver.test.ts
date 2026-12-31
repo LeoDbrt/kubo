@@ -24,7 +24,7 @@ function replay() {
   state.service = command.service = Object.assign(service, { device });
   let asked: any;
   vi.stubGlobal('navigator', { bluetooth: { requestDevice: async (o: unknown) => { asked = o; return device; } } });
-  return { left, next, options: () => asked };
+  return { left, next, device, options: () => asked };
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
 afterEach(() => { disconnect(); vi.unstubAllGlobals(); });
@@ -65,3 +65,25 @@ test('la recherche vise les cubes, ou tous les appareils si on le demande', asyn
     await p;
   }
 }, 30_000);
+
+/** Bluefy (iPhone) donne les annonces en octets bruts : numéro du fabricant, puis les données, adresse à l'envers à la fin. */
+function bluefy(company: number[], after = 100) {
+  const cube = replay(), mac = capture.mac.split(':').map((h) => parseInt(h, 16)).reverse();
+  Object.assign(cube.device, { watchAdvertisements: async () => {
+    // Un cube connecté n'envoie plus d'annonces.
+    setTimeout(() => { if (!cube.device.gatt.connected) cube.device.dispatchEvent(Object.assign(new Event('advertisementreceived'), { manufacturerData: new DataView(Uint8Array.from([...company, 0, 0, 0, ...mac]).buffer) })); }, after);
+  } });
+  return cube;
+}
+test.each([
+  ['fabricant connu', [0x01, 0x05], 100],
+  ['fabricant inconnu, mais adresse qui finit comme le nom du cube', [0x34, 0x12], 100],
+  ['annonce tardive', [0x01, 0x05], 4000],
+])('dans Bluefy, l’adresse est trouvée seule : %s', async (_, company, after) => {
+  const cube = bluefy(company, after), driver = await loadDriver();
+  let asked = false;
+  const feed = setInterval(() => { if (getLink().asking !== null) { asked = true; disconnect(); } else if (getLink().status !== 'on') cube.device.gatt.connected && cube.next(1); }, 1);
+  await connect(driver);
+  clearInterval(feed);
+  expect([asked, getLink().status]).toEqual([false, 'on']);
+}, 20_000);
