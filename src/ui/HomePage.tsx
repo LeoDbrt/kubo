@@ -5,8 +5,8 @@ import couche from '../decor/couche.webp';
 import chrono from '../decor/chrono.webp';
 import debout from '../decor/debout.webp';
 import lecons from '../decor/lecons.webp';
-import trex from '../decor/trex.webp';
-import joie from '../decor/trex-joie.webp';
+import cubes from '../decor/pieuvre-cubes.webp';
+import joie from '../decor/pieuvre-joie.webp';
 import { LESSONS, nextLesson } from '../learn/lessons.ts';
 import { useLink } from '../smart/link.ts';
 import { countLearned } from '../store/algs.ts';
@@ -32,7 +32,7 @@ export function HomePage() {
       <div class="scene">
         <picture><source media="(orientation: portrait)" srcset={debout} /><img src={couche} alt="" /></picture>
         <div class="sparks" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</div>
-        <div class="home-cube"><LiveCube key={link.status === 'on' ? 'on' : 'off'} full /></div>
+        <div class="home-cube"><LiveCube key={link.status === 'on' ? 'on' : 'off'} /></div>
       </div>
       <button class="device" onClick={() => setOpen(true)}>
         {on && <small><span class="cell" style={{ '--level': (link.battery ?? 100) / 100 }} />{link.name}</small>}
@@ -56,7 +56,7 @@ export function HomePage() {
 
       <a class="buddy" href={next ? `#/learn/${next.id}` : '#/learn/revision'}>
         <span>{next ? <>Prochaine leçon :<br /><b>{next.name}</b></> : <>Tout est appris.<br /><b>On révise ?</b></>}</span>
-        <img src={trex} alt="" />
+        <img src={cubes} alt="" />
       </a>
 
       <nav class="home-dock" aria-label="Autres rubriques">{DOCK.map(([to, label, icon]) => <a key={to} href={`#/${to}`}><i><Icon name={icon} /></i>{label}</a>)}</nav>

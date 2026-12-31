@@ -56,8 +56,7 @@ export class Cube3D {
   private held = new Quaternion();
   private target = new Quaternion();
 
-  /** `full` : faces pleines et brillantes, comme un cube sans autocollants. */
-  constructor(host: HTMLElement, n: number, colors: string[], full = false) {
+  constructor(host: HTMLElement, n: number, colors: string[]) {
     this.n = n;
     this.state = solved(n);
     this.colors = colors.map((c) => new Color(c));
@@ -77,8 +76,9 @@ export class Cube3D {
       this.baseBodies.push(new Matrix4().makeTranslation(x - mid, y - mid, z - mid));
       this.depthBodies.push(depths([x, y, z]));
     }
-    this.stickers = new InstancedMesh(full ? stickerShape(0.48, 0.1) : stickerShape(0.43, 0.13), full ? new MeshPhongMaterial({ shininess: 60, specular: '#3a3f4a' }) : new MeshLambertMaterial(), this.baseStickers.length);
-    this.bodies = new InstancedMesh(new BoxGeometry(...(full ? [0.965, 0.965, 0.965] : [0.995, 0.995, 0.995])), new MeshLambertMaterial({ color: '#15161a' }), this.baseBodies.length);
+    // Des faces pleines et brillantes, comme un cube sans autocollants.
+    this.stickers = new InstancedMesh(stickerShape(0.48, 0.1), new MeshPhongMaterial({ shininess: 60, specular: '#3a3f4a' }), this.baseStickers.length);
+    this.bodies = new InstancedMesh(new BoxGeometry(0.965, 0.965, 0.965), new MeshLambertMaterial({ color: '#15161a' }), this.baseBodies.length);
     this.stickers.frustumCulled = this.bodies.frustumCulled = false;
     this.pivot.add(this.bodies, this.stickers);
     this.scene.add(this.pivot, new AmbientLight('#fff', 2.55));

@@ -4,46 +4,41 @@ import { wcaColors } from '../render/colors.ts';
 import { MoveIcon } from '../render/diagram.tsx';
 import { useStore } from '../store/store.ts';
 import { Icon } from './icons.tsx';
-import { Page } from './kit.tsx';
+import { Institut, Page, plural } from './kit.tsx';
+import { Kubo } from './Kubo.tsx';
 import { Stars } from './LessonPage.tsx';
 import { SmartButton } from './SmartSheet.tsx';
 
-/** Le parcours : huit leçons à la suite, toutes ouvertes. */
+/** Le parcours : huit leçons à la suite, toutes ouvertes, et la pieuvre qui guide. */
 export function LearnPage() {
   const stars = useStore((d) => d.learn.stars), colors = wcaColors(useStore((d) => d.settings.palette)), next = nextLesson(stars);
+  const done = LESSONS.filter((l) => stars[l.id]).length;
   return (
-    <Page title="Apprendre" back="moves" actions={<SmartButton />}>
-      <p class="about">Des petites leçons pour savoir dans quel sens tourne chaque mouvement. Commence où tu veux.</p>
-      {Object.keys(stars).length > 0 && <a class="btn wide" href="#/learn/revision"><Icon name="undo" />Réviser mes points faibles</a>}
-      <ol class="path">
-        {LESSONS.map((l) => (
-          <li key={l.id} class={stars[l.id] ? 'done' : l === next ? 'next' : ''}>
-            <a href={`#/learn/${l.id}`}>
-              <MoveIcon move={parseMove(l.teach[0] ?? tokenize(l.pool[0])[0], 3)} n={3} colors={colors} />
-              <span class="row-main">
-                <span class="row-name">{l.name}</span>
-                <small>{l.goal}</small>
-                {stars[l.id] ? <Stars n={stars[l.id]} /> : l === next && <span class="btn primary small">Commencer</span>}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
+    <Page title="Institut" bare tabs={<Institut on="learn" />} actions={<SmartButton />}>
+      <div class="main learn">
+        <div class="teacher">
+          <Kubo pose="prof">
+            <p>{!done ? 'Des petites leçons pour savoir dans quel sens tourne chaque mouvement. Commence où tu veux.' : next ? <>Déjà {plural(done, 'leçon réussie', 'leçons réussies')} sur {LESSONS.length}&nbsp;!</> : 'Bravo, tu as réussi toutes les leçons !'}</p>
+            {next && <a class="btn primary small" href={`#/learn/${next.id}`}>{done ? 'Continuer' : 'Commencer'}</a>}
+            {done > 0 && <a class="btn small" href="#/learn/revision"><Icon name="undo" />Réviser</a>}
+          </Kubo>
+        </div>
+        <ol class="panel scroll path" data-scroll>
+          {LESSONS.map((l, i) => (
+            <li key={l.id} class={stars[l.id] ? 'done' : l === next ? 'next' : ''}>
+              <a href={`#/learn/${l.id}`}>
+                <MoveIcon move={parseMove(l.teach[0] ?? tokenize(l.pool[0])[0], 3)} n={3} colors={colors} />
+                <span class="row-main">
+                  <span class="row-name"><b>{i + 1}</b>{l.name}</span>
+                  <small>{l.goal}</small>
+                  {stars[l.id] && <Stars n={stars[l.id]} />}
+                </span>
+                {stars[l.id] ? <i class="tick"><Icon name="check" /></i> : <Icon name="next" />}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
     </Page>
-  );
-}
-
-/** Carte d'entrée, en haut de la page Mouvements. */
-export function LearnCard() {
-  const stars = useStore((d) => d.learn.stars), done = LESSONS.filter((l) => stars[l.id]).length, next = nextLesson(stars);
-  return (
-    <a class="learn-card" href="#/learn">
-      <span class="row-main">
-        <strong>Apprendre les mouvements</strong>
-        <small>{done ? `${done} ${done > 1 ? 'leçons réussies' : 'leçon réussie'} sur ${LESSONS.length}` : 'Huit petites leçons pour retenir dans quel sens ça tourne.'}</small>
-        <span class="learn-bar" aria-hidden="true"><i style={{ transform: `scaleX(${done / LESSONS.length})` }} /></span>
-      </span>
-      <span class="btn primary small">{!next ? 'Réviser' : done ? 'Continuer' : 'Commencer'}</span>
-    </a>
   );
 }

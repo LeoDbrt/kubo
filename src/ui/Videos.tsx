@@ -3,7 +3,7 @@ import { SETS, setById } from '../data/library.ts';
 import { SEED_VIDEOS } from '../data/videos.ts';
 import { get, update, useStore, type Video } from '../store/store.ts';
 import { Icon } from './icons.tsx';
-import { Confirm, Page, Sheet } from './kit.tsx';
+import { Confirm, Institut, Page, Sheet } from './kit.tsx';
 
 /** Accepte un lien YouTube sous toutes ses formes, ou l'identifiant seul. */
 export function youtubeId(text: string): string | null {
@@ -31,8 +31,10 @@ export function VideosPage() {
   const [adding, setAdding] = useState(false);
   const sets = [...new Set(list.map((v) => v.set))].sort((a, b) => SETS.findIndex((s) => s.id === a) - SETS.findIndex((s) => s.id === b));
   return (
-    <Page title="Vidéos" back="algos" actions={<button class="icon-btn ghost" aria-label="Ajouter une vidéo" onClick={() => setAdding(true)}><Icon name="plus" /></button>}>
+    <Page title="Institut" bare tabs={<Institut on="videos" />} actions={<button class="round" aria-label="Ajouter une vidéo" onClick={() => setAdding(true)}><Icon name="plus" /></button>}>
+      <div class={`main watch ${now ? 'on' : ''}`}>
       {now && <div class="video-space" />}
+      <div class="panel scroll" data-scroll>
       <p class="about">Les vidéos viennent de YouTube et demandent une connexion. Elles continuent en petit pendant que tu navigues dans l’app.</p>
       {sets.map((id) => (
         <section key={id}>
@@ -50,6 +52,8 @@ export function VideosPage() {
         </section>
       ))}
       {!list.length && <p class="empty">Aucune vidéo. Ajoute un lien YouTube avec le bouton +.</p>}
+      </div>
+      </div>
       {adding && <AddVideo onClose={() => setAdding(false)} />}
     </Page>
   );

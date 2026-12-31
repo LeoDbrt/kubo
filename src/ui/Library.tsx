@@ -6,9 +6,10 @@ import { CaseDiagram } from '../render/diagram.tsx';
 import { countLearned } from '../store/algs.ts';
 import { useStore } from '../store/store.ts';
 import { Icon } from './icons.tsx';
-import { Page, plural } from './kit.tsx';
+import { Page, plural, Ribbons } from './kit.tsx';
+import { Kubo } from './Kubo.tsx';
 
-const LEVELS: Level[] = ['Intermédiaire', 'Avancé', 'Expert'];
+const LEVELS: [Level, string][] = [['Intermédiaire', 'vert'], ['Avancé', 'bleu'], ['Expert', 'rouge']];
 let lastCube = 3;
 
 /** Un cas représentatif pour illustrer chaque set. */
@@ -22,18 +23,12 @@ export function Library() {
   const choose = (k: number) => { lastCube = k; setN(k); };
 
   return (
-    <Page title="Algorithmes" actions={<><a class="icon-btn ghost" href="#/videos" aria-label="Vidéos"><Icon name="video" /></a><a class="icon-btn ghost" href="#/search" aria-label="Rechercher"><Icon name="search" /></a></>}>
-      <div class="cube-tabs" role="group" aria-label="Taille du cube">
-        {[2, 3, 4, 5, 6, 7].map((k) => (
-          <button key={k} aria-pressed={k === n} onClick={() => choose(k)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {Array.from({ length: k * k }, (_, i) => <rect key={i} x={(i % k) * (24 / k) + 0.6} y={Math.floor(i / k) * (24 / k) + 0.6} width={24 / k - 1.2} height={24 / k - 1.2} rx={4 / k} fill="currentColor" />)}
-            </svg>
-            {k}×{k}
-          </button>
-        ))}
-      </div>
-      {LEVELS.map((level) => {
+    <Page title="Algorithmes" actions={<><a class="round" href="#/videos" aria-label="Vidéos"><Icon name="video" /></a><a class="round" href="#/search" aria-label="Rechercher"><Icon name="search" /></a></>}
+      tabs={<Ribbons label="Taille du cube" tabs={[2, 3, 4, 5, 6, 7].map((k) => ({ label: `${k}×${k}`, on: k === n, onClick: () => choose(k), mark: (
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          {Array.from({ length: k * k }, (_, i) => <rect key={i} x={(i % k) * (24 / k) + 0.6} y={Math.floor(i / k) * (24 / k) + 0.6} width={24 / k - 1.2} height={24 / k - 1.2} rx={4 / k} fill="currentColor" />)}
+        </svg>) }))} />}>
+      {LEVELS.map(([level, tone]) => {
         const mine = sets.filter((s) => s.level === level && !s.family), family = sets.filter((s) => s.level === level && s.family);
         if (!mine.length && !family.length) return null;
         return (
@@ -43,9 +38,9 @@ export function Library() {
               {mine.map((s) => {
                 const done = countLearned(s, progress), cover = s.cases[COVER[s.id] ?? 0];
                 return (
-                  <a key={s.id} class="set-card" href={`#/set/${s.id}`}>
-                    <CaseDiagram set={s} alg={cover.algs[0]} colors={colors} />
-                    <span class="set-text"><strong>{s.name}</strong><small>{done ? `${done} sur ${s.cases.length} appris` : plural(s.cases.length, 'cas', 'cas')}</small></span>
+                  <a key={s.id} class={`badge ${tone}`} href={`#/set/${s.id}`}>
+                    <span class="badge-art"><CaseDiagram set={s} alg={cover.algs[0]} colors={colors} /></span>
+                    <strong>{s.name}</strong><span class="badge-text"><small>{done ? `${done} sur ${s.cases.length} appris` : plural(s.cases.length, 'cas', 'cas')}</small></span>
                     <Progress done={done} total={s.cases.length} />
                   </a>
                 );
@@ -105,7 +100,7 @@ export function Search() {
           </a>
         ))}
       </div>
-      {q.trim() && !hits.length && <p class="empty">Aucun cas trouvé. Essaie le nom d’un set, un numéro ou un bout d’algorithme.</p>}
+      {!hits.length && <Kubo pose="cherche">{q.trim() ? 'Aucun cas trouvé. Essaie le nom d’un set, un numéro ou un bout d’algorithme.' : 'Donne-moi un nom, un numéro ou un bout d’algorithme.'}</Kubo>}
     </Page>
   );
 }

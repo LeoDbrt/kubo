@@ -1,5 +1,12 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import areneCouche from '../decor/arene-couche.webp';
+import areneDebout from '../decor/arene-debout.webp';
+import flouCouche from '../decor/flou-couche.webp';
+import flouDebout from '../decor/flou-debout.webp';
+import institutCouche from '../decor/institut-couche.webp';
+import institutDebout from '../decor/institut-debout.webp';
+import { useStore } from '../store/store.ts';
 import { Icon } from './icons.tsx';
 
 /** Navigation par ancre : marche sur n'importe quel hébergement statique. */
@@ -18,15 +25,44 @@ export function useRoute(): string[] {
   return route;
 }
 
-export function Page({ title, back = '', actions, children, flush }: { title: string; back?: string; actions?: ComponentChildren; children: ComponentChildren; flush?: boolean }) {
+const SCENES = { arene: [areneCouche, areneDebout], institut: [institutCouche, institutDebout], flou: [flouCouche, flouDebout] };
+export type Scene = keyof typeof SCENES;
+/** Le lieu derrière l'écran. Il reste en place quand on passe d'un écran à l'autre. */
+export const Decor = ({ scene, tint = '' }: { scene: Scene; tint?: string }) => (
+  <div class={`decor ${scene} ${tint}`} aria-hidden="true">
+    <picture key={scene}><source media="(orientation: portrait)" srcset={SCENES[scene][1]} /><img src={SCENES[scene][0]} alt="" /></picture>
+  </div>
+);
+
+export type Tab = { label: string; on: boolean; icon?: string; mark?: ComponentChildren } & ({ to: string } | { onClick: () => void });
+/** Les rubans : à gauche quand le téléphone est couché, en haut quand il est debout. */
+export const Ribbons = ({ label, tabs }: { label: string; tabs: Tab[] }) => (
+  <nav class="ribbons" aria-label={label}>{tabs.map((t) => {
+    const inside = <>{t.mark ?? (t.icon && <Icon name={t.icon} />)}<span>{t.label}</span></>;
+    return 'to' in t ? <a key={t.label} href={`#/${t.to}`} aria-current={t.on ? 'page' : undefined}>{inside}</a> : <button key={t.label} aria-pressed={t.on} onClick={t.onClick}>{inside}</button>;
+  })}</nav>
+);
+
+/** Les écrans de l'Institut, puis ceux du Chrono : ils partagent leurs rubans. */
+export const Institut = ({ on }: { on: 'learn' | 'moves' | 'videos' }) => (
+  <Ribbons label="Institut" tabs={([['learn', 'Leçons', 'star'], ['moves', 'Mouvements', 'turn'], ['videos', 'Vidéos', 'video']] as const).map(([to, label, icon]) => ({ to, label, icon, on: to === on }))} />
+);
+export const Entrainement = ({ on }: { on: 'timer' | 'timer/cases' | 'stats' }) => {
+  const n = useStore((d) => d.settings.timerCube);
+  return <Ribbons label="Entraînement" tabs={([['timer', 'Cube entier', 'timer'], ['timer/cases', 'Cas par cas', 'grid'], ['stats', 'Stats', 'chart']] as const).map(([to, label, icon]) => ({ to: to === 'stats' ? `stats/cube:${n}` : to, label, icon, on: to === on }))} />;
+};
+
+/** Un écran : barre du haut, rubans, puis un panneau de verre qui défile. `bare` : l'écran pose lui-même ses panneaux. */
+export function Page({ title, back = '', actions, tabs, children, bare, class: cls = '' }: { title: string; back?: string; actions?: ComponentChildren; tabs?: ComponentChildren; children: ComponentChildren; bare?: boolean; class?: string }) {
   return (
-    <div class={`page ${flush ? 'flush' : ''}`}>
+    <div class={`page ${tabs ? 'tabbed' : ''} ${cls}`}>
       <header class="bar">
-        <a class="icon-btn ghost" href={`#/${back}`} aria-label={back ? 'Retour' : 'Accueil'}><Icon name="back" /></a>
+        <a class="round" href={`#/${back}`} aria-label={back ? 'Retour' : 'Accueil'}><Icon name="back" /></a>
         <h1>{title}</h1>
         <div class="bar-actions">{actions}</div>
       </header>
-      {children}
+      {tabs}
+      {bare ? children : <div class="main panel scroll" data-scroll>{children}</div>}
     </div>
   );
 }
@@ -41,10 +77,8 @@ export function Sheet({ title, onClose, children, tall }: { title: string; onClo
   return (
     <dialog ref={ref} class={`sheet ${tall ? 'tall' : ''}`} aria-label={title}
       onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => e.target === ref.current && onClose()}>
-      <div class="sheet-body">
-        <div class="sheet-head"><h2>{title}</h2><button class="icon-btn ghost" aria-label="Fermer" onClick={onClose}><Icon name="close" /></button></div>
-        {children}
-      </div>
+      <div class="sheet-head"><h2>{title}</h2><button class="round" aria-label="Fermer" onClick={onClose}><Icon name="close" /></button></div>
+      <div class="sheet-body">{children}</div>
     </dialog>
   );
 }

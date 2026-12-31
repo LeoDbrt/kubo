@@ -2,7 +2,8 @@ import { useMemo, useState } from 'preact/hooks';
 import { ao, best, final, format, mean, median, mo3, stdev, type Solve } from '../store/stats.ts';
 import { update, useStore } from '../store/store.ts';
 import { Icon } from './icons.tsx';
-import { Confirm, Page, Sheet } from './kit.tsx';
+import { Confirm, Entrainement, Page, Sheet } from './kit.tsx';
+import { Kubo } from './Kubo.tsx';
 import { labelOf } from './TimerPage.tsx';
 
 /** Courbe des derniers temps ; les DNF laissent un trou. */
@@ -42,14 +43,15 @@ export function StatsPage({ k }: { k: string }) {
   const set = (p: Solve['p']) => update((d) => ({ solves: d.solves.map((s) => (s.id === open ? { ...s, p } : s)) }));
 
   return (
-    <Page title={label} back={isCube ? 'timer' : `case/${k}`}>
-      {!solves.length ? <p class="empty">Aucun temps enregistré.</p> : <>
-        <dl class="stats">
+    <Page title={label} bare back={isCube ? '' : `case/${k}`} tabs={isCube && <Entrainement on="stats" />}>
+      {!solves.length ? <div class="main panel scroll pad-empty"><Kubo pose="cherche" /><p>Aucun temps enregistré.</p>{isCube && <a class="btn primary" href="#/timer">Faire un temps</a>}</div> : <div class="main scroll split" data-scroll>
+        <div class="panel stay"><dl class="stats">
           {([['Meilleur', best(solves)], ['Moyenne de 3', mo3(solves)], ['Moyenne de 5', ao(solves, 5)], ['Moyenne de 12', ao(solves, 12)], ['Moyenne', mean(solves)], ['Médiane', median(solves)], ['Écart-type', stdev(solves)]] as const)
             .map(([name, v]) => <div key={name}><dt>{name}</dt><dd>{format(v)}</dd></div>)}
           <div><dt>Temps</dt><dd>{solves.length}</dd></div>
         </dl>
-        <Trend solves={solves} />
+        <Trend solves={solves} /></div>
+        <div class="panel">
         {days.map(([day, list]) => (
           <section key={day}>
             <h2>{day}</h2>
@@ -63,7 +65,8 @@ export function StatsPage({ k }: { k: string }) {
         ))}
         {solves.length > limit && <button class="btn wide" onClick={() => setLimit(limit + 200)}>Voir plus ancien</button>}
         <Confirm class="btn danger wide" ask={`Appuie encore pour effacer ${solves.length} temps`} onConfirm={() => update((d) => ({ solves: d.solves.filter((s) => s.k !== k) }))}>Effacer tous ces temps</Confirm>
-      </>}
+        </div>
+      </div>}
       {current && (
         <Sheet title={format(final(current)) + (current.p === 2 ? '+' : '')} onClose={() => setOpen(null)}>
           {current.s && <p class="alg">{current.s}</p>}

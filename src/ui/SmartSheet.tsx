@@ -13,7 +13,7 @@ const onApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.tes
 export function SmartButton() {
   const [open, setOpen] = useState(false), on = useLink().status === 'on';
   return <>
-    <button class={`icon-btn ghost smart-btn ${on ? 'on' : ''}`} aria-label={on ? 'Cube connecté' : 'Connecter mon cube'} onClick={() => setOpen(true)}><Icon name="bluetooth" /></button>
+    <button class={`round smart-btn ${on ? 'on' : ''}`} aria-label={on ? 'Cube connecté' : 'Connecter mon cube'} onClick={() => setOpen(true)}><Icon name="bluetooth" /></button>
     {open && <SmartSheet onClose={() => setOpen(false)} />}
   </>;
 }
@@ -23,15 +23,17 @@ export function SmartSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Cube connecté" onClose={onClose}>
       {!canBluetooth() ? <NoBluetooth /> : link.asking !== null ? <AskMac name={link.asking} /> : link.status === 'on' ? (
-        <>
-          <p class="smart-name"><strong>{link.name}</strong>{link.battery !== null && <span class="muted">Batterie {link.battery} %</span>}</p>
+        <div class="smart-on">
           <div class="smart-live"><LiveCube /></div>
+          <div class="stack">
+          <p class="smart-name"><strong>{link.name}</strong>{link.battery !== null && <span class="muted"><span class="cell" style={{ '--level': link.battery / 100 }} />Batterie {link.battery} %</span>}</p>
           <p class="hint">Tourne une face : le cube à l’écran suit. S’il ne ressemble plus au tien, résous ton cube puis touche « Mon cube est résolu ».</p>
           {link.gyro && <><p class="hint">Le cube à l’écran est de travers ? Tiens le tien blanc en haut, vert devant, puis touche « Recentrer ».</p>
             <button class="btn wide" onClick={recentre}>Recentrer</button></>}
           <div class="two"><button class="btn" onClick={() => void cubeIsSolved()}>Mon cube est résolu</button><button class="btn" onClick={disconnect}>Déconnecter</button></div>
           <button class="btn primary wide" onClick={onClose}>C’est parti</button>
-        </>
+          </div>
+        </div>
       ) : <Start busy={link.status === 'connecting'} error={link.error} />}
     </Sheet>
   );

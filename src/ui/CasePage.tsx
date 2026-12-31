@@ -30,10 +30,12 @@ export function CasePage({ id, slot: urlSlot }: { id: string; slot?: string }) {
   const jump = (d: number) => go(`case/${set.cases[at + d].id}${where && where !== 'FR' ? `/${where}` : ''}`, true);
 
   return (
-    <Page title={c.name} back={`set/${set.id}`} actions={<>
-      <button class="icon-btn ghost" aria-label="Cas précédent" disabled={at === 0} onClick={() => jump(-1)}><Icon name="back" /></button>
-      <button class="icon-btn ghost" aria-label="Cas suivant" disabled={at === set.cases.length - 1} onClick={() => jump(1)}><Icon name="next" /></button>
+    <Page title={c.name} bare back={`set/${set.id}`} actions={<>
+      <button class="round" aria-label="Cas précédent" disabled={at === 0} onClick={() => jump(-1)}><Icon name="back" /></button>
+      <button class="round" aria-label="Cas suivant" disabled={at === set.cases.length - 1} onClick={() => jump(1)}><Icon name="next" /></button>
     </>}>
+      <div class="main scroll split case" data-scroll>
+      <div class="panel">
       <div class="case-top">
         <CaseDiagram set={set} alg={current} colors={colors} />
         <div>
@@ -46,7 +48,9 @@ export function CasePage({ id, slot: urlSlot }: { id: string; slot?: string }) {
           {SLOT_NAMES.map(([s, label]) => <button key={s} aria-pressed={s === slot} onClick={() => setSlot(s)}>{label}</button>)}
         </div>
       )}
+      </div>
       <Player key={`${id}${where ?? ''}`} n={set.n} alg={current.alg} colors={colors} />
+      <div class="panel">
       <section>
         <h2>{list.length > 1 ? 'Solutions' : 'Solution'}</h2>
         <div class="solutions">
@@ -72,6 +76,8 @@ export function CasePage({ id, slot: urlSlot }: { id: string; slot?: string }) {
           </a>
         ) : <p class="hint">Aucun temps pour ce cas. Ils apparaîtront ici après un entraînement.</p>}
       </section>
+      </div>
+      </div>
       {editing && <AlgEditor set={set} c={c} reference={{ ...c.algs.find((a) => a.slot === where)! }} colors={colors} onClose={() => setEditing(false)} />}
     </Page>
   );

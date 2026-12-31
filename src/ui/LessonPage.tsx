@@ -15,6 +15,7 @@ import { get, update, useStore } from '../store/store.ts';
 import { CubeView } from './CubeView.tsx';
 import { Icon } from './icons.tsx';
 import { Confirm, go, plural } from './kit.tsx';
+import { Kubo } from './Kubo.tsx';
 
 const START = solved(3);
 
@@ -150,14 +151,16 @@ function Lesson({ id }: { id: string }) {
   return (
     <div class={`page lesson ${verdict ? 'judged' : ''}`}>
       <header class="bar">
-        {session.log.length ? <Confirm class="icon-btn ghost quit" ask="Quitter ?" onConfirm={() => go('learn')}>{quit}<span class="sr">Quitter la leçon</span></Confirm>
-          : <a class="icon-btn ghost quit" href="#/learn" aria-label="Quitter la leçon">{quit}</a>}
+        {session.log.length ? <Confirm class="round quit" ask="Quitter ?" onConfirm={() => go('learn')}>{quit}<span class="sr">Quitter la leçon</span></Confirm>
+          : <a class="round quit" href="#/learn" aria-label="Quitter la leçon">{quit}</a>}
         <div class="lesson-bar" role="progressbar" aria-label="Avancée de la leçon" aria-valuemin={0} aria-valuemax={session.total} aria-valuenow={session.done}><i style={{ transform: `scaleX(${session.done / session.total})` }} /></div>
       </header>
+      <div class="main lesson-main">
       <h1 class="ask">{title}</h1>
-      <div class={`lesson-stage ${active ? 'active' : ''} ${question?.kind === 'pick' ? 'short' : question?.kind === 'turn' || teaching === 'geste' ? 'tall' : ''}`}>
+      <div class={`lesson-stage panel ${active ? 'active' : ''} ${question?.kind === 'pick' ? 'short' : question?.kind === 'turn' || teaching === 'geste' ? 'tall' : ''}`}>
         <CubeView n={3} colors={colors} state={START} onReady={(c) => { cube.current = c; setReady(!!c); }} label="Cube 3D" onTurn={active ? (m) => turn(m) : undefined} />
       </div>
+      <div class="lesson-side">
       {ready === false && <p class="verdict ko">Cette leçon a besoin de la 3D, qui ne marche pas sur ce navigateur.</p>}
 
       {teaching && <div class="teach">
@@ -184,16 +187,19 @@ function Lesson({ id }: { id: string }) {
       ))}</div>}
       {question?.kind === 'turn' && <>
         {question.moves.length > 1 && <p class="steps" aria-label={`${step} faits sur ${question.moves.length}`}>{question.moves.map((m, i) => <span key={i} class={i < step ? 'done' : i === step ? 'now' : ''}>{m}</span>)}</p>}
-        <p class="hint centre" role="status">{shown && !verdict ? <>Tu as tourné une autre couche (<b>{shown}</b>). Réessaie, ça ne compte pas.</> : byCube ? 'Tourne ton cube : blanc en haut, vert devant.' : live ? 'Au doigt : ton cube connecté ne voit pas les tranches.' : 'Glisse ton doigt sur la couche à tourner.'}</p>
+        <div role="status">{!verdict && <Kubo pose="prof"><span>{shown ? <>Tu as tourné une autre couche (<b>{shown}</b>). Réessaie, ça ne compte pas.</> : byCube ? 'Tourne ton cube : blanc en haut, vert devant.' : live ? 'Au doigt : ton cube connecté ne voit pas les tranches.' : 'Glisse ton doigt sur la couche à tourner.'}</span></Kubo>}</div>
       </>}
 
+      </div>
       {verdict && <div class={`feedback ${verdict.ok ? 'ok' : 'ko'}`}>
+        <Kubo pose={verdict.ok ? 'joie' : 'triste'} />
         <div role="status">
           <strong><Icon name={verdict.ok ? 'check' : 'close'} />{verdict.ok ? 'Juste' : question!.kind === 'turn' ? `Raté : tu as fait ${verdict.given}, il fallait ${verdict.move}` : question!.kind === 'pick' ? `Raté : tu as choisi ${verdict.given}, pas ${verdict.move}` : `Raté, c’était ${verdict.move}`}</strong>
           {(question!.kind !== 'turn' || question!.moves.length === 1 || !verdict.ok) && <p>{sentence(verdict.move)}</p>}
         </div>
         <button ref={next} class="btn primary wide" onClick={forward}>Continuer</button>
       </div>}
+      </div>
     </div>
   );
 }
@@ -208,9 +214,10 @@ function Result({ session, review, lessonId }: { session: Session; review: boole
   const best = useStore((d) => d.learn.stars), following = nextLesson(best), first = session.total - session.missed;
   const wrong = [...new Set(session.log.filter(([, ok]) => !ok).map(([m]) => m))];
   const tooSoon = useTooSoon();
-  useEffect(() => window.scrollTo(0, 0), []);
   return (
     <div class="page result">
+      <div class="main panel scroll">
+      <Kubo pose={review || stars(session) === 3 ? 'championne' : 'joie'} />
       <h1>{review ? 'Révision terminée' : 'Leçon terminée'}</h1>
       {!review && <Stars n={stars(session)} />}
       <p class="score"><strong>{first} sur {session.total}</strong> du premier coup</p>
@@ -219,6 +226,7 @@ function Result({ session, review, lessonId }: { session: Session; review: boole
       <div class="stack" onClickCapture={(e) => { if (tooSoon()) { e.preventDefault(); e.stopPropagation(); } }}>
         <a class="btn primary wide tall-btn" href={`#/learn/${following?.id ?? 'revision'}`} onClick={(e) => { if (review && !following) { e.preventDefault(); go('learn'); } }}>{following ? `Leçon suivante : ${following.name}` : review ? 'Terminé' : 'Réviser'}</a>
         <a class="btn wide" href="#/learn">Retour au parcours</a>
+      </div>
       </div>
     </div>
   );

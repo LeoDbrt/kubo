@@ -7,11 +7,12 @@ import { CaseDiagram } from '../render/diagram.tsx';
 import { countLearned, cycleStatus, STATUS_LABEL, useChosen } from '../store/algs.ts';
 import { setSettings, useStore, type Status } from '../store/store.ts';
 import { Icon } from './icons.tsx';
-import { go, Page, plural, Segmented, Sheet } from './kit.tsx';
+import { go, Page, plural, Ribbons, Sheet } from './kit.tsx';
 import { Player } from './Player.tsx';
 
 export const SLOT_NAMES: [Slot, string][] = [['FL', 'Avant gauche'], ['FR', 'Avant droite'], ['BL', 'Arrière gauche'], ['BR', 'Arrière droite']];
 type Filter = 'all' | 'none' | Status;
+const FILTERS: [Filter, string][] = [['all', 'Tous'], ['none', 'Non appris'], ['learning', 'En cours'], ['learned', 'Appris']];
 const memory = new Map<string, { filter: Filter; slot: Slot }>();
 
 export function SetPage({ id }: { id: string }) {
@@ -28,8 +29,8 @@ export function SetPage({ id }: { id: string }) {
   const shown = set.cases.filter((c) => filter === 'all' || (progress[c.id] ?? 'none') === filter);
 
   return (
-    <Page title={set.family ? `${set.family} ${set.short}` : set.name.length > 17 ? set.short : set.name} back="algos" actions={
-      <button class="btn small" onClick={() => {
+    <Page title={set.family ? `${set.family} ${set.short}` : set.name.length > 17 ? set.short : set.name} back="algos" tabs={<Ribbons label="Filtrer" tabs={FILTERS.map(([v, label]) => ({ label, on: v === filter, onClick: () => setFilter(v) }))} />} actions={
+      <button class="btn primary small" onClick={() => {
         setSettings({ practice: { ...practice, groups: set.groups.map((g) => `${set.id}|${g}`), filter: 'all' } });
         go('timer/cases');
       }}><Icon name="timer" />S’entraîner</button>}>
@@ -39,13 +40,12 @@ export function SetPage({ id }: { id: string }) {
           {SLOT_NAMES.map(([s, label]) => <button key={s} aria-pressed={s === slot} onClick={() => setSlot(s)}>{label}</button>)}
         </div>
       )}
-      <Segmented label="Filtrer" value={filter} onChange={setFilter} options={[['all', 'Tous'], ['none', 'Non appris'], ['learning', 'En cours'], ['learned', 'Appris']]} />
       {set.groups.map((g) => {
         const list = shown.filter((c) => c.group === g);
         return list.length > 0 && (
           <section key={g}>
             {set.groups.length > 1 && <h2>{g}</h2>}
-            <div class="rows">{list.map((c) => <CaseRow key={c.id} set={set} c={c} alg={pick(c, isF2L ? slot : undefined)} status={progress[c.id]} colors={colors} onPlay={(alg) => setPlaying({ c, alg })} />)}</div>
+            <div class="rows cards">{list.map((c) => <CaseRow key={c.id} set={set} c={c} alg={pick(c, isF2L ? slot : undefined)} status={progress[c.id]} colors={colors} onPlay={(alg) => setPlaying({ c, alg })} />)}</div>
           </section>
         );
       })}

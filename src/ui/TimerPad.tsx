@@ -13,8 +13,8 @@ export type Remote = { begin(at: number): void; finish(at: number): void; runnin
 export const inspectionPenalty = (ms: number): 0 | 2 | -1 => (ms >= 17_000 ? -1 : ms >= 15_000 ? 2 : 0);
 
 /** Zone tactile du chrono : maintenir, relâcher pour partir, toucher pour arrêter. */
-export function TimerPad({ inspection, hideTime, last, ready, onResult, children, remote, cubeOn = false }: {
-  inspection: boolean; hideTime: boolean; last: string; ready: boolean; onResult: (r: Result) => void; children?: ComponentChildren;
+export function TimerPad({ inspection, hideTime, last, ready, onResult, children, view, remote, cubeOn = false }: {
+  inspection: boolean; hideTime: boolean; last: string; ready: boolean; onResult: (r: Result) => void; children?: ComponentChildren; /** le cube, au centre de l'arène */ view?: ComponentChildren;
   remote?: { current: Remote | null }; /** un cube connecté surveille la résolution */ cubeOn?: boolean;
 }) {
   const [phase, setPhase] = useState<Phase>('idle');
@@ -95,8 +95,11 @@ export function TimerPad({ inspection, hideTime, last, ready, onResult, children
   return (
     <div class={`pad ${phase}`} onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button,a')) return; e.preventDefault(); down(); }}
       onPointerUp={up} onPointerCancel={cancel} onContextMenu={(e) => e.preventDefault()}>
-      <output class="time">{text}</output>
-      {phase === 'idle' ? children : <span class="pad-hint">{phase === 'run' ? (c.auto && cubeOn ? 'Le chrono s’arrête tout seul. Touche pour abandonner.' : 'Touche l’écran pour arrêter') : phase === 'ready' ? 'Relâche pour partir' : phase === 'inspect' ? 'Maintiens pour démarrer' : ' '}</span>}
+      {view && <div class="pad-cube">{view}</div>}
+      <div class="pad-side">
+        <output class="time">{text}</output>
+        {phase === 'idle' ? children : <span class="pad-hint">{phase === 'run' ? (c.auto && cubeOn ? 'Le chrono s’arrête tout seul. Touche pour abandonner.' : 'Touche l’écran pour arrêter') : phase === 'ready' ? 'Relâche pour partir' : phase === 'inspect' ? 'Maintiens pour démarrer' : ' '}</span>}
+      </div>
     </div>
   );
 }

@@ -94,11 +94,11 @@ export function Player({ n, alg, colors, start, autoplay }: Props) {
   useEffect(() => () => void run.current++, []);
 
   return (
-    <div class="player">
+    <div class="player panel stay">
       <div class="player-stage">
         <CubeView n={n} colors={colors} state={states[live.current.pos] ?? states[0]} label={`Cube 3D, ${pos} mouvement${pos > 1 ? 's' : ''} sur ${moves.length}`}
           onReady={(c) => { cube.current = c; c?.setState(states[live.current.pos] ?? states[0]); }} />
-        <button class="icon-btn ghost corner" aria-label="Remettre la vue de départ" onClick={() => cube.current?.resetView()}><Icon name="view" /></button>
+        <button class="round corner" aria-label="Remettre la vue de départ" onClick={() => cube.current?.resetView()}><Icon name="view" /></button>
       </div>
       <div class="player-moves" role="group" aria-label="Mouvements">
         {words.map((w, i) => (

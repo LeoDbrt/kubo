@@ -15,6 +15,7 @@ import { newId, update, useStore } from '../store/store.ts';
 import { CubeView } from './CubeView.tsx';
 import { Icon } from './icons.tsx';
 import { Confirm, Page, Segmented, Sheet } from './kit.tsx';
+import { Kubo } from './Kubo.tsx';
 import { modifyLast, MoveKeys } from './MoveKeys.tsx';
 import { Player } from './Player.tsx';
 
@@ -42,7 +43,9 @@ export function ScanPage() {
   if (stage.step === 'edit') return <Edit n={stage.n} start={stage.state} read={stage.read} onRescan={() => setStage({ step: 'camera', n: stage.n })} colors={colors} onCancel={home} onDone={(state) => setStage({ step: 'cube', n: stage.n, state })} />;
   if (stage.step === 'cube') return <Lab n={stage.n} start={stage.state} colors={colors} onClose={home} onEdit={(state) => setStage({ step: 'edit', n: stage.n, state })} />;
   return (
-    <Page title="Scan">
+    <Page title="Scan" bare>
+      <div class="main scroll split" data-scroll>
+      <div class="panel stay scan-home">
       <p class="about">Montre les six faces de ton cube à la caméra pour le retrouver ici en 3D. Tu peux ensuite le tourner, reconnaître le cas ou voir la solution. Les images ne quittent pas ton téléphone.</p>
       <Segmented label="Taille du cube" value={n} onChange={setN} options={[2, 3, 4, 5, 6, 7].map((k) => [k, `${k}×${k}`])} />
       <button class="btn primary wide tall-btn" onClick={() => setStage({ step: 'camera', n })}><Icon name="camera" />Scanner un {n}×{n}</button>
@@ -51,9 +54,11 @@ export function ScanPage() {
         <button class="btn" onClick={() => setStage({ step: 'cube', n, state: solved(n) })}><Icon name="view" />Cube résolu</button>
       </div>
       {n > 3 && <p class="hint">La solution complète n’est disponible que pour le 2×2 et le 3×3.</p>}
+      </div>
+      <div class="panel">
       <section>
         <h2>Cubes enregistrés</h2>
-        {!saved.length && <p class="hint">Aucun pour l’instant. Après un scan, enregistre le cube pour le retrouver ici.</p>}
+        {!saved.length && <Kubo pose="cherche">Aucun pour l’instant. Après un scan, enregistre le cube pour le retrouver ici.</Kubo>}
         <div class="rows">{saved.map((c) => {
           const state = Uint8Array.from(c.state, (x) => FACE_NAMES.indexOf(x));
           return (
@@ -66,6 +71,8 @@ export function ScanPage() {
           );
         })}</div>
       </section>
+      </div>
+      </div>
     </Page>
   );
 }
@@ -149,16 +156,18 @@ function Camera({ n, colors, onDone, onCancel }: { n: number; colors: string[]; 
   };
   const odd = n % 2 === 1;
   return (
-    <Page title={`Face ${faces.length + 1} sur 6`} actions={<button class="icon-btn ghost" aria-label="Annuler le scan" onClick={onCancel}><Icon name="close" /></button>}>
-      <div class="scan-guide">
+    <Page title={`Face ${faces.length + 1} sur 6`} bare actions={<button class="round" aria-label="Annuler le scan" onClick={onCancel}><Icon name="close" /></button>}>
+      <div class="main scroll split camera">
+      <div class="scan-guide panel">
         <i class="sw" style={{ background: colors[step.face] }} />
         <p><strong>{odd ? `Face ${step.name}` : ['Devant', 'Droite', 'Derrière', 'Gauche', 'Dessus', 'Dessous'][faces.length]}</strong>{odd ? step.how : EVEN[faces.length]}{odd && <small>Centre {COLOR_NAMES[step.face]}, avec le {COLOR_NAMES[step.up]} en haut.</small>}</p>
       </div>
-      <div class="cam">
+      <div class="cam stay">
         <video ref={video} playsInline muted aria-label="Image de la caméra" />
         {error ? <p class="cam-error">{error} Tu peux prendre une photo de chaque face à la place, en la cadrant au centre.</p>
           : <div class="cam-grid" style={{ '--n': n, width: `${FRAME * 100}%` }}>{Array.from({ length: n * n }, (_, i) => <i key={i}><b style={live[i] && { background: `rgb(${live[i].join()})` }} /></i>)}</div>}
       </div>
+      <div class="panel">
       <div class="scan-dots" aria-hidden="true">{STEPS.map((s, i) => <i key={i} class={i < faces.length ? 'on' : ''} style={i < faces.length && odd ? { background: colors[s.face] } : undefined} />)}</div>
       <div class="scan-actions">
         <button class="btn" disabled={!faces.length} onClick={() => { setTwice(false); setFaces(faces.slice(0, -1)); }}><Icon name="undo" />Refaire</button>
@@ -168,6 +177,8 @@ function Camera({ n, colors, onDone, onCancel }: { n: number; colors: string[]; 
       </div>
       {twice && <p class="verdict ko" role="alert">C’est la même face que la précédente. Tourne le cube, puis capture à nouveau.</p>}
       <p class="hint">Remplis le cadre avec la face, et évite les reflets. Tu pourras corriger les couleurs à la fin.</p>
+      </div>
+      </div>
     </Page>
   );
 }
@@ -180,7 +191,9 @@ function Edit({ n, start, read, colors, onDone, onCancel, onRescan }: { n: numbe
   const check = useMemo(() => validate(state, n), [state, n]);
   const counts = useMemo(() => { const c = new Array(6).fill(0); state.forEach((v) => c[v]++); return c as number[]; }, [state]);
   return (
-    <Page title="Vérifie les couleurs" actions={<button class="icon-btn ghost" aria-label="Annuler" onClick={onCancel}><Icon name="close" /></button>}>
+    <Page title="Vérifie les couleurs" bare actions={<button class="round" aria-label="Annuler" onClick={onCancel}><Icon name="close" /></button>}>
+      <div class="main scroll split">
+      <div class="panel stay net-stage">
       {read?.unsure ? <p class="verdict ko" role="alert">La lecture est trop incertaine. Refais le scan sans reflet, une face à la fois.</p>
         : doubts.length > 0 && <p class="verdict" role="alert">{doubts.length === 1 ? 'Une case à vérifier : compare la case entourée avec ton cube.' : `${doubts.length} cases à vérifier : compare les cases entourées avec ton cube.`}</p>}
       <p class="hint">Choisis une couleur, puis touche les autocollants à corriger.</p>
@@ -189,6 +202,8 @@ function Edit({ n, start, read, colors, onDone, onCancel, onRescan }: { n: numbe
         if (n % 2 && i % (n * n) === (n * n - 1) / 2) return;
         const next = state.slice(); next[i] = brush; setState(next); setDoubts(doubts.filter((d) => d !== i));
       }} />
+      </div>
+      <div class="panel">
       <div class="brushes" role="group" aria-label="Couleur">
         {colors.map((c, f) => <button key={f} aria-pressed={brush === f} aria-label={COLOR_NAMES[f]} onClick={() => setBrush(f)}><i style={{ background: c }} /><small class={counts[f] === n * n ? '' : 'ko'}>{counts[f]}/{n * n}</small></button>)}
       </div>
@@ -196,6 +211,8 @@ function Edit({ n, start, read, colors, onDone, onCancel, onRescan }: { n: numbe
       {check.fixed && <button class="btn wide" onClick={() => setState(check.fixed!)}>Remettre la face dans le bon sens</button>}
       {read && <button class="btn wide" onClick={onRescan}><Icon name="camera" />Refaire le scan</button>}
       <button class="btn primary wide" disabled={!check.ok} onClick={() => onDone(state)}>Voir en 3D</button>
+      </div>
+      </div>
     </Page>
   );
 }
@@ -242,8 +259,10 @@ function Lab({ n, start, colors, onClose, onEdit }: { n: number; start: State; c
   };
   const done = isSolved(state, n);
   return (
-    <Page title={`Mon ${n}×${n}`} actions={<button class="icon-btn ghost" aria-label="Fermer" onClick={onClose}><Icon name="close" /></button>}>
-      <div class="lab-stage"><CubeView n={n} colors={colors} state={state} onReady={(c) => { cube.current = c; c?.setState(state); }} label="Ton cube en 3D" /></div>
+    <Page title={`Mon ${n}×${n}`} bare actions={<button class="round" aria-label="Fermer" onClick={onClose}><Icon name="close" /></button>}>
+      <div class="main scroll split">
+      <div class="lab-stage panel stay"><CubeView n={n} colors={colors} state={state} onReady={(c) => { cube.current = c; c?.setState(state); }} label="Ton cube en 3D" /></div>
+      <div class="panel">
       <p class="alg typed">{words.length ? words.join(' ') : <span class="hint">Tourne-le avec les touches ci-dessous.</span>}</p>
       <div class="two">
         {n < 4 && <button class="btn primary" disabled={done || busy} onClick={solve}>{busy ? 'Recherche…' : done ? 'Résolu' : 'Voir la solution'}</button>}
@@ -263,6 +282,8 @@ function Lab({ n, start, colors, onClose, onEdit }: { n: number; start: State; c
           ))}</div>
         </section>
       )}
+      </div>
+      </div>
       {solution && <Sheet title={`${tokenize(solution.alg).length} mouvements`} onClose={() => setSolution(null)} tall><Player n={n} alg={solution.alg} start={solution.from} colors={colors} /></Sheet>}
     </Page>
   );
