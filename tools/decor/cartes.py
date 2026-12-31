@@ -1,9 +1,9 @@
-"""Les illustrations des cartes de l'accueil, sur fond transparent : lecons, chrono, algos, et Kubo tout seul."""
+"""Les illustrations des cartes de l'accueil, sur fond transparent : lecons, chrono, algos."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import *
 from mathutils import Matrix, Vector, Euler
 out, what, scale, samples = args[0], args[1], float(args[2]), int(args[3])
-W, H = {'algos': (900, 1100), 'kubo': (420, 380)}.get(what, (800, 760))
+W, H = {'algos': (900, 1100)}.get(what, (800, 760))
 start(int(W * scale), int(H * scale), samples, clear=True)
 sky('#8fc2f5', '#f2f8ff', .55)
 white, dark = mat('blanc', '#f1f6fc', .25, coat=.5), mat('noir', '#141a2b', .3, coat=.5)
@@ -32,24 +32,6 @@ def cube3(at, size, rot, turn=None, one=None):
                     d = tuple(.12 if v else .9 for v in n)
                     s = box('s', (0, 0, 0), d, m[f], .055)
                     s.matrix_world = base @ spin @ Matrix.Translation((x + n[0] * .47, y + n[1] * .47, z + n[2] * .47))
-
-def buddy(at, size, rot):
-    """Kubo : un cube jaune qui flotte, deux yeux, deux mains rondes."""
-    base = Matrix.Translation(at) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Scale(size, 4)
-    y, d, w = mat('jaune', '#ffcb12', .18, coat=1), mat('oeil', '#1b2340', .12, coat=1), mat('eclat', '#ffffff', .1, emit=1.2)
-    pink = mat('joue', '#ff9a4d', .4)
-    b = box('corps', (0, 0, 0), (1, 1, 1), y, .24); b.matrix_world = base
-    def ball(p, s, m):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1); o = bpy.context.object; bpy.ops.object.shade_smooth()
-        o.data.materials.append(m); o.matrix_world = base @ Matrix.Translation(p) @ Matrix.Diagonal((*s, 1))
-    for sx in (-1, 1):
-        ball((sx * .19, -.49, .08), (.075, .035, .13), d); ball((sx * .19 + .025, -.525, .135), (.026, .012, .036), w)
-        ball((sx * .33, -.485, -.09), (.07, .02, .042), pink)
-    ball((-.78, -.12, .1), (.17, .17, .17), y); ball((.76, -.2, .42), (.17, .17, .17), y)
-    arc = [base @ Vector((.1 * math.sin(a), -.505, -.075 - .075 * math.cos(a))) for a in np.linspace(-1.15, 1.15, 20)]
-    tube('sourire', arc, .021 * size, d)
-    # Un éclair d'angle sur la tête : la case qui tourne.
-    t = box('case', (0, 0, 0), (.5, .5, .08), mat('case', '#ffffff', .3), .035); t.matrix_world = base @ Matrix.Translation((0, 0, .52))
 
 def confetti(n, box_, seed=3):
     r = np.random.default_rng(seed)
@@ -97,16 +79,12 @@ elif what == 'chrono':
     for s in (-1, 1): box('bouton', (s * 1.06, 0, 3.24), (.26, .24, .3), red, .07, (0, s * .78, 0))
     cube3((1.95, -1.25, 1.0), .8, (0, 0, .6), one=gold)
     camera((0, -13, 5.4), (0, 0, 1.75), 33)
-elif what == 'kubo':
-    buddy((0, 0, 0), 2.6, (.04, -.1, .28))
-    camera((0, -13, 1.4), (0, 0, .12), 24)
 else:
-    # Le cube géant dans ses anneaux, et Kubo devant.
+    # Le cube géant dans ses anneaux ; la mascotte est posée devant par la page.
     blue = mat('anneaub', '#e9f3ff', .15, metal=.2, coat=1)
     for r, a, b, m in ((3.05, 1.15, .35, blue), (3.45, 1.2, -.55, gold)):
         o = lathe('orbite', curve([(r - .09, 0), (r, .1), (r + .09, 0), (r, -.1), (r - .09, 0)]), [m]); o.matrix_world = Matrix.Translation((0, .4, 1.9)) @ Matrix.Rotation(b, 4, 'Y') @ Matrix.Rotation(a - 1.15 + .28, 4, 'X')
     cube3((0, .4, 1.9), 3.3, (.12, .1, .68), turn=28)
-    buddy((1.55, -3.0, -1.0), 1.75, (.05, -.16, -.32))
     confetti(34, ((-3.6, 3.6), (-2.5, 1), (-2.4, 5.2)))
     camera((0, -17, 5.0), (0, 0, .9), 29)
 light('SUN', (-14, -18, 26), (0, 0, 1), 1.7, .15, '#fff4e0')

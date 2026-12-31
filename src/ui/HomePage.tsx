@@ -4,8 +4,9 @@ import algos from '../decor/algos.webp';
 import couche from '../decor/couche.webp';
 import chrono from '../decor/chrono.webp';
 import debout from '../decor/debout.webp';
-import kubo from '../decor/kubo.webp';
 import lecons from '../decor/lecons.webp';
+import trex from '../decor/trex.webp';
+import joie from '../decor/trex-joie.webp';
 import { LESSONS, nextLesson } from '../learn/lessons.ts';
 import { useLink } from '../smart/link.ts';
 import { countLearned } from '../store/algs.ts';
@@ -50,12 +51,12 @@ export function HomePage() {
       <nav class="doors" aria-label="Rubriques">
         <a class="door green" href="#/learn"><img src={lecons} alt="" /><strong>Leçons</strong><small>{done} sur {LESSONS.length}</small></a>
         <a class="door blue" href="#/timer"><img src={chrono} alt="" /><strong>Chrono</strong><small>{solves.length ? `${solves.length} temps` : 'Premier temps'}</small></a>
-        <a class="door big" href="#/algos"><img src={algos} alt="" /><strong>Algorithmes</strong><small>Du 2×2 au 7×7</small></a>
+        <a class="door big" href="#/algos"><img src={algos} alt="" /><img class="guest" src={joie} alt="" /><strong>Algorithmes</strong><small>Du 2×2 au 7×7</small></a>
       </nav>
 
       <a class="buddy" href={next ? `#/learn/${next.id}` : '#/learn/revision'}>
         <span>{next ? <>Prochaine leçon :<br /><b>{next.name}</b></> : <>Tout est appris.<br /><b>On révise ?</b></>}</span>
-        <img src={kubo} alt="" />
+        <img src={trex} alt="" />
       </a>
 
       <nav class="home-dock" aria-label="Autres rubriques">{DOCK.map(([to, label, icon]) => <a key={to} href={`#/${to}`}><i><Icon name={icon} /></i>{label}</a>)}</nav>
