@@ -8,6 +8,7 @@ import { stickerAt } from './swipe.ts';
 
 const AXES = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
 export const HOME_VIEW = { yaw: -0.62, pitch: 0.52 };
+const HELD_VIEW = { yaw: -0.35, pitch: 0.26 };
 
 function stickerShape() {
   const s = 0.43, r = 0.13, p = new Shape();
@@ -50,6 +51,10 @@ export class Cube3D {
   state: State;
   yaw = HOME_VIEW.yaw;
   pitch = HOME_VIEW.pitch;
+  private home = HOME_VIEW;
+  /** Rotation du vrai cube : celle montrée, et celle à atteindre. */
+  private held = new Quaternion();
+  private target = new Quaternion();
 
   constructor(host: HTMLElement, n: number, colors: string[]) {
     this.n = n;
@@ -104,7 +109,8 @@ export class Cube3D {
     if (this.frame) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
-      this.pivot.rotation.set(this.pitch, this.yaw, 0, 'XYZ');
+      if (this.held.angleTo(this.target) > 0.003) { this.held.slerp(this.target, 0.35); this.draw(); }
+      this.pivot.quaternion.setFromEuler(new Euler(this.pitch, this.yaw, 0, 'XYZ')).multiply(this.held);
       this.renderer.render(this.scene, this.camera);
     });
   }
@@ -161,9 +167,16 @@ export class Cube3D {
     this.draw();
   }
 
+  /** Suit la rotation d'un vrai cube. Il est déjà penché vers soi : la vue de départ l'est moins. */
+  aim(q: Quaternion) {
+    this.target.copy(q);
+    if (this.home === HOME_VIEW) { this.home = HELD_VIEW; this.held.copy(q); this.resetView(); }
+    if (this.held.angleTo(q) > 0.003) this.draw();
+  }
+
   resetView() {
-    this.yaw = HOME_VIEW.yaw;
-    this.pitch = HOME_VIEW.pitch;
+    this.yaw = this.home.yaw;
+    this.pitch = this.home.pitch;
     this.draw();
   }
 

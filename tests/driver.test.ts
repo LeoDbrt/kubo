@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { applyAlg, equal, type State } from '../src/cube/cube.ts';
 import { loadDriver } from '../src/smart/driver.ts';
 import { readFacelets } from '../src/smart/follow.ts';
+import { getPose, heldNow, holdQuaternion } from '../src/smart/pose.ts';
 import { connect, disconnect, getLink, giveMac, onCube } from '../src/smart/link.ts';
 import capture from './gan-i4.json' with { type: 'json' };
 
@@ -52,6 +53,9 @@ test('un GAN i4 enregistré : adresse demandée, position et mouvements exacts',
   expect(seen.length).toBeGreaterThan(3);
   expect(moves.slice(-seen.length)).toEqual(seen);
   expect(equal(getLink().state!, want!)).toBe(true);
+  // Pendant l'enregistrement, le cube est resté à plat, blanc en haut : le gyroscope le dit aussi.
+  expect([getLink().gyro, heldNow()]).toEqual([true, '']);
+  expect(getPose()!.angleTo(holdQuaternion(''))).toBeLessThan(0.5);
 }, 20_000);
 
 test('la recherche vise les cubes, ou tous les appareils si on le demande', async () => {

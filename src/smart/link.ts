@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'preact/hooks';
 import { applyAlg, equal, solved, type State } from '../cube/cube.ts';
 import { readFacelets } from './follow.ts';
+import { forgetPose, sense } from './pose.ts';
 
 /** Ce qu'un cube envoie. `serial` : numéro du dernier mouvement compris dans la position. */
 export type LinkEvent =
   | { type: 'move'; move: string; serial?: number }
   | { type: 'facelets'; facelets: string; serial?: number }
   | { type: 'battery'; level: number }
+  /** orientation : droite, haut, vers soi, puis la partie réelle */
+  | { type: 'gyro'; q: [number, number, number, number] }
   | { type: 'lost' };
 export type DriverLink = {
   name: string; canReset: boolean;
@@ -25,10 +28,12 @@ export type Link = {
   name: string; battery: number | null; error: string | null;
   /** position du cube, blanc en haut et vert devant */
   state: State | null;
+  /** le cube dit comment il est tourné */
+  gyro: boolean;
   /** nom du cube dont il faut l'adresse Bluetooth */
   asking: string | null;
 };
-const OFF: Link = { status: 'off', name: '', battery: null, error: null, state: null, asking: null };
+const OFF: Link = { status: 'off', name: '', battery: null, error: null, state: null, gyro: false, asking: null };
 /** Au-delà, un cube qui ne dit pas sa position est supposé résolu. */
 const SILENT = 5000;
 
@@ -103,6 +108,7 @@ export async function connect(driver: Driver, all = false): Promise<void> {
     d.listen((e) => {
       if (mine !== session) return ready();
       if (e.type === 'battery') return set({ battery: e.level });
+      if (e.type === 'gyro') { sense(e.q, performance.now()); if (!link.gyro) set({ gyro: true }); return; }
       if (e.type === 'lost') return stop('La connexion avec le cube est perdue.');
       if (e.type === 'move') {
         if (!link.state) return;
@@ -127,6 +133,7 @@ export function disconnect() {
   answerMac = null;
   device?.close().catch(() => {});
   device = null;
+  forgetPose();
   if (link !== OFF) set(OFF);
 }
 

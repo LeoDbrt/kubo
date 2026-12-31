@@ -14,12 +14,15 @@ export async function loadDriver(): Promise<Driver> {
       // Premier appel : la bibliothèque peut encore trouver l'adresse seule. On ne la demande qu'en dernier recours.
       macAddressProvider: (device, last) => (last ? askMac(device.name ?? '') : Promise.resolve(null)),
     });
+    // Les axes du capteur ne sont connus que pour les GAN : droite, arrière, haut.
+    const gyro = cube.protocol.id.startsWith('gan');
     return {
       name: cube.deviceName, canReset: cube.capabilities.reset,
       listen: (tell: (e: LinkEvent) => void) => {
         cube.events$.subscribe((e) => {
           if (e.type === 'MOVE') tell({ type: 'move', move: e.move, serial: e.serial });
           else if (e.type === 'FACELETS') tell({ type: 'facelets', facelets: e.facelets, serial: e.serial });
+          else if (e.type === 'GYRO') { const { x, y, z, w } = e.quaternion; if (gyro) tell({ type: 'gyro', q: [x, z, -y, w] }); }
           else if (e.type === 'BATTERY') tell({ type: 'battery', level: e.batteryLevel });
           else if (e.type === 'DISCONNECT') tell({ type: 'lost' });
         });

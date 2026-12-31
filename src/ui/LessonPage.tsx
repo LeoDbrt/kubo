@@ -8,7 +8,9 @@ import { sentence } from '../learn/words.ts';
 import { wcaColors } from '../render/colors.ts';
 import type { Cube3D } from '../render/cube3d.ts';
 import { MoveIcon } from '../render/diagram.tsx';
+import { asMeant } from '../smart/follow.ts';
 import { onCube, useLink } from '../smart/link.ts';
+import { heldNow, trust } from '../smart/pose.ts';
 import { get, update, useStore } from '../store/store.ts';
 import { CubeView } from './CubeView.tsx';
 import { Icon } from './icons.tsx';
@@ -116,14 +118,19 @@ function Lesson({ id }: { id: string }) {
     if (step + 1 === question.moves.length) reply(true, want, move);
   };
   // Cube connecté : ses mouvements passent un par un, même s'ils arrivent plus vite que l'affichage.
-  const live = useLink().status === 'on', inbox = useRef<string[]>([]), [, poke] = useState(0);
+  const live = useLink().status === 'on', inbox = useRef<{ move: string; hold: string | null }[]>([]), [, poke] = useState(0);
   /** Il ne signale que les faces : une tranche se fait au doigt. */
   const byCube = live && (teaching === 'geste' || (question?.kind === 'turn' && question.moves.every((m) => /^[RLUDFB]['2]?$/.test(m))));
-  useEffect(() => onCube((move) => { if (move) { inbox.current.push(move); poke((v) => v + 1); } }), []);
+  useEffect(() => onCube((move) => { if (move) { inbox.current.push({ move, hold: heldNow() }); poke((v) => v + 1); } }), []);
   useEffect(() => {
-    const move = inbox.current.shift();
-    if (move === undefined) return;
-    if (byCube && !verdict) turn(move, true);
+    const next = inbox.current.shift();
+    if (!next) return;
+    if (byCube && !verdict) {
+      const want = question?.kind === 'turn' ? question.moves[step] : undefined;
+      // Juste blanc en haut, vert devant, comme demandé : c'est donc bien ainsi que le cube est tenu.
+      if (next.move === want) trust(next.move, '');
+      turn(asMeant(want, next.move, next.hold), true);
+    }
     if (inbox.current.length) poke((v) => v + 1);
   });
 

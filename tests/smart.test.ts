@@ -53,10 +53,10 @@ test('mélange recalculé depuis un cube pas résolu', () => {
 
 test('cas par cas : jaune en haut, bleu devant', () => {
   for (const m of ['R', "U'", 'F2', 'D', "L'", 'B']) {
-    const cube = applyAlg(applyAlg(S, "R U F' L", 3), m, 3), held = applyAlg(heldState(applyAlg(S, "R U F' L", 3), true), heldMove(m, true), 3);
-    expect(equal(heldState(cube, true), held), m).toBe(true);
+    const cube = applyAlg(applyAlg(S, "R U F' L", 3), m, 3), held = applyAlg(heldState(applyAlg(S, "R U F' L", 3), 'x2'), heldMove(m, 'x2'), 3);
+    expect(equal(heldState(cube, 'x2'), held), m).toBe(true);
   }
-  expect([heldMove("U'", true), heldMove('F2', true), heldMove('R', true), heldMove('U', false)]).toEqual(["D'", 'B2', 'R', 'U']);
+  expect([heldMove("U'", 'x2'), heldMove('F2', 'x2'), heldMove('R', 'x2'), heldMove('U', '')]).toEqual(["D'", 'B2', 'R', 'U']);
 });
 
 test('chaque cas du 3×3 est fini après son algo, pas avant', () => {

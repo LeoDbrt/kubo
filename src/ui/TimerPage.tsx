@@ -9,7 +9,7 @@ import { CaseDiagram, Net } from '../render/diagram.tsx';
 import { countLearned, STATUS_LABEL, setStatus, useChosen } from '../store/algs.ts';
 import { ao, final, format, parseTime, type Solve } from '../store/stats.ts';
 import { get, newId, setSettings, update, useStore } from '../store/store.ts';
-import { caseDone, left, undo } from '../smart/follow.ts';
+import { caseDone, holdText, left, undo } from '../smart/follow.ts';
 import { useLink } from '../smart/link.ts';
 import { useGuide } from '../smart/useGuide.ts';
 import { Icon } from './icons.tsx';
@@ -162,14 +162,14 @@ function Timer({ k, ready, scramble, error, onRetry, next, prev, top, foot, note
     <div class="timer">
       <div class="scramble">
         <div class="scramble-bar">
-          {top}<span class="muted">{note}</span>
+          {top}<span class="muted">{guide.on ? holdText(guide.hold).replace(/^./, (c) => c.toUpperCase()) : note}</span>
           <button class="icon-btn ghost" aria-label="Mélange précédent" disabled={!prev} onClick={prev}><Icon name="back" /></button>
           <button class="icon-btn ghost" aria-label="Mélange suivant" disabled={!ready} onClick={next}><Icon name="next" /></button>
         </div>
         {error && !scramble ? <button class="btn" onClick={onRetry}>Le mélange n’a pas pu être créé. Réessayer</button>
           : guide.on && scramble ? <>
             <p class="alg guide">{t ? t.steps.map((m, i) => <span key={i} class={i < t.at ? 'done' : i === t.at ? (t.wrong ? 'now off' : 'now') : ''}>{i === t.at ? left(t) || m : m}</span>) : <span class="muted">…</span>}</p>
-            <p class={`guide-say ${t?.wrong ? 'ko' : guide.ready ? 'ok' : ''}`} role="status">{!t ? 'Pose le cube un instant : Kubo calcule la suite.' : t.wrong ? <>Erreur. Pour revenir : <b class="alg">{undo(t)}</b></> : guide.ready ? 'Prêt. Le chrono part à ton premier mouvement.' : guide.detour ? 'Mouvements depuis la position actuelle de ton cube.' : 'Mélange ton cube, Kubo te suit.'}</p>
+            <p class={`guide-say ${t?.wrong ? 'ko' : guide.ready ? 'ok' : ''}`} role="status">{!t ? 'Pose le cube un instant : Kubo calcule la suite.' : t.wrong ? <>Erreur. Pour revenir : <b class="alg">{undo(t)}</b>{guide.turned && <><br />Ton cube a tourné dans tes mains : {holdText(guide.hold)}.</>}</> : guide.ready ? 'Prêt. Le chrono part à ton premier mouvement.' : guide.detour ? 'Mouvements depuis la position actuelle de ton cube.' : 'Mélange ton cube, Kubo te suit.'}</p>
           </>
           : <p class={`alg ${long ? 'long' : ''}`}>{scramble ?? <span class="muted">Préparation du mélange…</span>}</p>}
       </div>

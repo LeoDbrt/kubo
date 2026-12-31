@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { loadDriver } from '../smart/driver.ts';
 import { canBluetooth, connect, cubeIsSolved, disconnect, giveMac, useLink, type Driver } from '../smart/link.ts';
+import { recentre } from '../smart/pose.ts';
 import { Icon } from './icons.tsx';
 import { Sheet } from './kit.tsx';
 import { LiveCube } from './LiveCube.tsx';
@@ -26,6 +27,8 @@ function SmartSheet({ onClose }: { onClose: () => void }) {
           <p class="smart-name"><strong>{link.name}</strong>{link.battery !== null && <span class="muted">Batterie {link.battery} %</span>}</p>
           <div class="smart-live"><LiveCube /></div>
           <p class="hint">Tourne une face : le cube à l’écran suit. S’il ne ressemble plus au tien, résous ton cube puis touche « Mon cube est résolu ».</p>
+          {link.gyro && <><p class="hint">Le cube à l’écran est de travers ? Tiens le tien blanc en haut, vert devant, puis touche « Recentrer ».</p>
+            <button class="btn wide" onClick={recentre}>Recentrer</button></>}
           <div class="two"><button class="btn" onClick={() => void cubeIsSolved()}>Mon cube est résolu</button><button class="btn" onClick={disconnect}>Déconnecter</button></div>
           <button class="btn primary wide" onClick={onClose}>C’est parti</button>
         </>

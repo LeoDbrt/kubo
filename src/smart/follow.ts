@@ -4,11 +4,17 @@ import { invertAlg, simplify } from '../cube/moves.ts';
 
 /**
  * Le cube connecté parle toujours dans son repère : blanc en haut, vert devant, même si on le tourne dans ses mains.
- * Les cas se travaillent jaune en haut, bleu devant : le même cube, vu après un x2.
+ * Une tenue est la rotation qui mène de là à la façon dont on le tient. Les cas se travaillent jaune en haut, bleu devant : x2.
  */
-const FLIP: Record<string, string> = { U: 'D', D: 'U', F: 'B', B: 'F' };
-export const heldMove = (move: string, cases: boolean): string => (cases ? (FLIP[move[0]] ?? move[0]) + move.slice(1) : move);
-export const heldState = (state: State, cases: boolean): State => (cases ? normalize(applyAlg(state, 'x2', 3), 3) : state);
+export const HOLDS = ['', 'x', 'x2', "x'", 'z', "z'"].flatMap((a) => ['', 'y', 'y2', "y'"].map((b) => `${a} ${b}`.trim()));
+/** Les couleurs de centre vues en U R F D L B dans chaque tenue. */
+const centres = new Map(HOLDS.map((hold) => [hold, [4, 13, 22, 31, 40, 49].map((i) => applyAlg(solved(3), hold, 3)[i])]));
+export const heldMove = (move: string, hold: string): string => FACE_NAMES[centres.get(hold)!.indexOf(FACE_NAMES.indexOf(move[0]))] + move.slice(1);
+export const heldState = (state: State, hold: string): State => (hold ? normalize(applyAlg(state, hold, 3), 3) : state);
+const COLOURS = ['blanc', 'rouge', 'vert', 'jaune', 'orange', 'bleu'];
+export const holdText = (hold: string): string => { const c = centres.get(hold)!; return `${COLOURS[c[0]]} en haut, ${COLOURS[c[2]]} devant`; };
+/** Le mouvement que l'on a voulu faire : juste s'il l'est pour les couleurs du cube ou pour la façon dont il est tenu. */
+export const asMeant = (want: string | undefined, move: string, hold: string | null): string => (hold === null || move === want ? move : heldMove(move, hold));
 
 /** Renomme les autocollants de `from` pour que `to` devienne le cube résolu : résoudre le résultat mène de l'un à l'autre. */
 export function relabel(from: State, to: State): State {
@@ -45,6 +51,17 @@ export function follow(t: Track, move: string, now: State): Track {
   const face = t.steps[t.at]?.[0];
   if (face) for (const turn of [face, `${face}'`, `${face}2`]) if (equal(applyAlg(t.states[t.at], turn, 3), now)) return { ...t, half: turn, wrong: '' };
   return { ...t, wrong: simplify(`${t.wrong} ${move}`) };
+}
+
+/** Le même mélange, si le cube était tenu autrement depuis le début. Null si sa position ne colle pas. */
+export function regrip(start: State, steps: string[], state: State, hold: string): Track | null {
+  const t = track(heldState(start, hold), steps), now = heldState(state, hold);
+  for (let at = steps.length; at >= 0; at--) {
+    if (equal(t.states[at], now)) return { ...t, at };
+    const face = steps[at]?.[0];
+    if (face) for (const half of [face, `${face}'`, `${face}2`]) if (equal(applyAlg(t.states[at], half, 3), now)) return { ...t, at, half };
+  }
+  return null;
 }
 
 /** Les mouvements qui ramènent au dernier point juste. */
