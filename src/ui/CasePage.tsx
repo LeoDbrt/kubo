@@ -23,7 +23,7 @@ export function CasePage({ id, slot: urlSlot }: { id: string; slot?: string }) {
   const all = useStore((d) => d.solves);
   const pick = useChosen();
   const solves = useMemo(() => all.filter((s) => s.k === id), [all, id]);
-  if (!found) return <Page title="Introuvable" back=""><p class="empty">Ce cas n’existe pas.</p></Page>;
+  if (!found) return <Page title="Introuvable" back="algos"><p class="empty">Ce cas n’existe pas.</p></Page>;
   const { set, case: c } = found, colors = caseColors(palette);
   const where = set.goal === 'f2l' ? slot : undefined;
   const current = pick(c, where), list = algsOf(c, custom, where), at = set.cases.indexOf(c);

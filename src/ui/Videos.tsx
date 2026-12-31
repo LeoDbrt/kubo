@@ -31,7 +31,7 @@ export function VideosPage() {
   const [adding, setAdding] = useState(false);
   const sets = [...new Set(list.map((v) => v.set))].sort((a, b) => SETS.findIndex((s) => s.id === a) - SETS.findIndex((s) => s.id === b));
   return (
-    <Page title="Vidéos" back="" actions={<button class="icon-btn ghost" aria-label="Ajouter une vidéo" onClick={() => setAdding(true)}><Icon name="plus" /></button>}>
+    <Page title="Vidéos" back="algos" actions={<button class="icon-btn ghost" aria-label="Ajouter une vidéo" onClick={() => setAdding(true)}><Icon name="plus" /></button>}>
       {now && <div class="video-space" />}
       <p class="about">Les vidéos viennent de YouTube et demandent une connexion. Elles continuent en petit pendant que tu navigues dans l’app.</p>
       {sets.map((id) => (

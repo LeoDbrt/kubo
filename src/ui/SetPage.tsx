@@ -22,13 +22,13 @@ export function SetPage({ id }: { id: string }) {
   const [playing, setPlaying] = useState<{ c: Case; alg: Alg } | null>(null);
   const progress = useStore((d) => d.progress), palette = useStore((d) => d.settings.palette), practice = useStore((d) => d.settings.practice);
   const pick = useChosen();
-  if (!set) return <Page title="Introuvable" back=""><p class="empty">Ce set n’existe pas.</p></Page>;
+  if (!set) return <Page title="Introuvable" back="algos"><p class="empty">Ce set n’existe pas.</p></Page>;
   memory.set(id, { filter, slot });
   const colors = caseColors(palette), isF2L = set.goal === 'f2l';
   const shown = set.cases.filter((c) => filter === 'all' || (progress[c.id] ?? 'none') === filter);
 
   return (
-    <Page title={set.family ? `${set.family} ${set.short}` : set.name.length > 17 ? set.short : set.name} back="" actions={
+    <Page title={set.family ? `${set.family} ${set.short}` : set.name.length > 17 ? set.short : set.name} back="algos" actions={
       <button class="btn small" onClick={() => {
         setSettings({ practice: { ...practice, groups: set.groups.map((g) => `${set.id}|${g}`), filter: 'all' } });
         go('timer/cases');

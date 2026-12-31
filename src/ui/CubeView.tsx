@@ -3,13 +3,13 @@ import type { State } from '../cube/cube.ts';
 import { Cube3D } from '../render/cube3d.ts';
 import { swipeMove } from '../render/swipe.ts';
 
-type Props = { n: number; colors: string[]; state: State; onReady: (cube: Cube3D | null) => void; label: string; /** 3×3 : appelé quand le doigt fait tourner une couche */ onTurn?: (move: string) => void };
+type Props = { n: number; colors: string[]; state: State; onReady: (cube: Cube3D | null) => void; label: string; /** 3×3 : appelé quand le doigt fait tourner une couche */ onTurn?: (move: string) => void; /** faces pleines et brillantes */ full?: boolean };
 
 /** Longueur d'un glissement franc, en pixels. */
 const SWIPE = 18;
 
 /** Cube 3D orientable au doigt. Double appui : vue de départ. */
-export function CubeView({ n, colors, state, onReady, label, onTurn }: Props) {
+export function CubeView({ n, colors, state, onReady, label, onTurn, full }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const cube = useRef<Cube3D | null>(null);
   const drag = useRef<{ x: number; y: number; id: number; /** case de départ du geste */ from: number | null } | null>(null);
@@ -17,7 +17,7 @@ export function CubeView({ n, colors, state, onReady, label, onTurn }: Props) {
 
   useEffect(() => {
     try {
-      cube.current = new Cube3D(host.current!, n, colors);
+      cube.current = new Cube3D(host.current!, n, colors, full);
       cube.current.setState(state);
     } catch {
       failed.current = true;

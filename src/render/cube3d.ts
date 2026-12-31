@@ -1,5 +1,5 @@
 import {
-  AmbientLight, BoxGeometry, Color, DirectionalLight, Euler, Group, InstancedMesh, Matrix4, MeshLambertMaterial, PerspectiveCamera,
+  AmbientLight, BoxGeometry, Color, DirectionalLight, Euler, Group, InstancedMesh, Matrix4, MeshLambertMaterial, MeshPhongMaterial, PerspectiveCamera,
   Quaternion, Raycaster, Scene, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { applyMoves, solved, stickerPos, type State } from '../cube/cube.ts';
@@ -10,8 +10,8 @@ const AXES = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
 export const HOME_VIEW = { yaw: -0.62, pitch: 0.52 };
 const HELD_VIEW = { yaw: -0.35, pitch: 0.26 };
 
-function stickerShape() {
-  const s = 0.43, r = 0.13, p = new Shape();
+function stickerShape(s: number, r: number) {
+  const p = new Shape();
   p.moveTo(-s + r, -s);
   p.lineTo(s - r, -s); p.quadraticCurveTo(s, -s, s, -s + r);
   p.lineTo(s, s - r); p.quadraticCurveTo(s, s, s - r, s);
@@ -56,7 +56,8 @@ export class Cube3D {
   private held = new Quaternion();
   private target = new Quaternion();
 
-  constructor(host: HTMLElement, n: number, colors: string[]) {
+  /** `full` : faces pleines et brillantes, comme un cube sans autocollants. */
+  constructor(host: HTMLElement, n: number, colors: string[], full = false) {
     this.n = n;
     this.state = solved(n);
     this.colors = colors.map((c) => new Color(c));
@@ -76,8 +77,8 @@ export class Cube3D {
       this.baseBodies.push(new Matrix4().makeTranslation(x - mid, y - mid, z - mid));
       this.depthBodies.push(depths([x, y, z]));
     }
-    this.stickers = new InstancedMesh(stickerShape(), new MeshLambertMaterial(), this.baseStickers.length);
-    this.bodies = new InstancedMesh(new BoxGeometry(0.995, 0.995, 0.995), new MeshLambertMaterial({ color: '#15161a' }), this.baseBodies.length);
+    this.stickers = new InstancedMesh(full ? stickerShape(0.48, 0.1) : stickerShape(0.43, 0.13), full ? new MeshPhongMaterial({ shininess: 60, specular: '#3a3f4a' }) : new MeshLambertMaterial(), this.baseStickers.length);
+    this.bodies = new InstancedMesh(new BoxGeometry(...(full ? [0.965, 0.965, 0.965] : [0.995, 0.995, 0.995])), new MeshLambertMaterial({ color: '#15161a' }), this.baseBodies.length);
     this.stickers.frustumCulled = this.bodies.frustumCulled = false;
     this.pivot.add(this.bodies, this.stickers);
     this.scene.add(this.pivot, new AmbientLight('#fff', 2.55));

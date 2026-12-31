@@ -18,7 +18,7 @@ export function SmartButton() {
   </>;
 }
 
-function SmartSheet({ onClose }: { onClose: () => void }) {
+export function SmartSheet({ onClose }: { onClose: () => void }) {
   const link = useLink();
   return (
     <Sheet title="Cube connecté" onClose={onClose}>

@@ -95,7 +95,7 @@ export function Search() {
     }).sort((a, b) => Number(b.set.n === 3) - Number(a.set.n === 3)).slice(0, 60);
   }, [q]);
   return (
-    <Page title="Rechercher" back="">
+    <Page title="Rechercher" back="algos">
       <input class="field" type="search" autofocus placeholder="Perm T, OLL 21, R U R' U'…" value={q} onInput={(e) => setQ(e.currentTarget.value)} aria-label="Rechercher" autocapitalize="off" autocorrect="off" spellcheck={false} />
       <div class="rows">
         {hits.map(({ set, c }) => (

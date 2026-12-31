@@ -18,11 +18,11 @@ export function useRoute(): string[] {
   return route;
 }
 
-export function Page({ title, back, actions, children, flush }: { title: string; back?: string; actions?: ComponentChildren; children: ComponentChildren; flush?: boolean }) {
+export function Page({ title, back = '', actions, children, flush }: { title: string; back?: string; actions?: ComponentChildren; children: ComponentChildren; flush?: boolean }) {
   return (
     <div class={`page ${flush ? 'flush' : ''}`}>
       <header class="bar">
-        {back !== undefined && <a class="icon-btn ghost" href={`#/${back}`} aria-label="Retour"><Icon name="back" /></a>}
+        <a class="icon-btn ghost" href={`#/${back}`} aria-label={back ? 'Retour' : 'Accueil'}><Icon name="back" /></a>
         <h1>{title}</h1>
         <div class="bar-actions">{actions}</div>
       </header>

@@ -11,7 +11,7 @@ import { CubeView } from './CubeView.tsx';
 const TURN = 130;
 
 /** Le vrai cube, à l'écran, qui tourne en même temps : ses faces, et tout le cube s'il a un gyroscope. */
-export function LiveCube() {
+export function LiveCube({ full }: { full?: boolean }) {
   const palette = useStore((d) => d.settings.palette), cube = useRef<Cube3D | null>(null), frame = useRef(0);
   const shown = useRef(getLink().state ?? solved(3));
   useEffect(() => {
@@ -35,5 +35,5 @@ export function LiveCube() {
     return () => { stop(); cancelAnimationFrame(frame.current); };
   }, []);
   useEffect(() => onPose((q) => cube.current?.aim(q)), []);
-  return <CubeView n={3} colors={wcaColors(palette)} state={shown.current} onReady={(c) => { cube.current = c; c?.setState(shown.current); }} label="Ton cube connecté, en direct" />;
+  return <CubeView n={3} colors={wcaColors(palette)} state={shown.current} onReady={(c) => { cube.current = c; c?.setState(shown.current); }} full={full} label="Ton cube connecté, en direct" />;
 }
